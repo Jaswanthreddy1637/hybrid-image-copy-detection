@@ -1,0 +1,46 @@
+# Massive generated descriptor databases (exceed GitHub 100 MB limit)
+*.csv
+
+# Model weight binaries (50+ MB each; retrain via v3_train_encoder.py or host on GitHub Releases)
+*.h5
+
+# Archived legacy files and backups
+proposed_method/archive/
+
+# Copyrighted reference paper PDF (cited via DOI in README)
+Robust.pdf
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# IDE & OS clutter
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Older V1/V2 scripts & intermediate audit/scratch logs (keep public repo focused on official V3)
+proposed_method/v1_*
+proposed_method/v2_*
+proposed_method/v3_final_academic_summary.md
+proposed_method/v3_final_evaluation_report.json
+proposed_method/v3_speed_benchmark_measured.json
+academic_ablation_results.json
+benchmark_comparison.py
+benchmark_metrics_cache.json
+benchmark_summary_report.md
+contribution_and_ablation_audit.md
+evaluate_faiss_retrieval.py
+evaluate_v2_comprehensive.py
+faiss_retrieval_benchmark.json
+fixed_ablation_results.json
+fixed_ablation_study.py
+run_full_academic_ablation.py
+speed_verification_benchmark.json
+v2_evaluation_comprehensive.json
+verify_speed_benchmark.py

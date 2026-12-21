@@ -1,0 +1,155 @@
+{
+  "evaluation_metadata": {
+    "timestamp": "2026-11-23 19:04:17",
+    "v3_hash_source": "C:\\Users\\jaswa\\Downloads\\Honors\\MyWork\\proposed_method\\proposed_method_hashes_v3.csv",
+    "base_hash_source": "C:\\Users\\jaswa\\Downloads\\Honors\\MyWork\\base_paper\\base_method_matlab_hashes.csv",
+    "manifest_path": "C:\\Users\\jaswa\\Downloads\\Honors\\MyWork\\dataset_split_manifest.json",
+    "split": {
+      "training_originals": 936,
+      "validation_originals": 134,
+      "held_out_test_originals": 268,
+      "val_positive_pairs": 9916,
+      "val_negative_pairs": 8911,
+      "test_positive_pairs": 19832,
+      "test_negative_pairs": 35778
+    }
+  },
+  "validation_threshold_tuning": {
+    "v3_optimal_tau": 0.54,
+    "v3_val_f1": 0.9836519243581202,
+    "base_optimal_tau": 33.0,
+    "base_val_f1": 0.9468429716956083
+  },
+  "paired_copy_detection": {
+    "proposed_v3": {
+      "threshold": 0.54,
+      "tp": 19242,
+      "fn": 590,
+      "fp": 0,
+      "tn": 35778,
+      "recall_pct": 97.02501008471158,
+      "precision_pct": 100.0,
+      "fpr_pct": 0.0,
+      "f1_score_pct": 98.49004453089009
+    },
+    "base_paper": {
+      "threshold": 33.0,
+      "tp": 17846,
+      "fn": 1986,
+      "fp": 9,
+      "tn": 35769,
+      "recall_pct": 89.98588140379185,
+      "precision_pct": 99.94959395127415,
+      "fpr_pct": 0.025155123260103975,
+      "f1_score_pct": 94.70639743147505
+    },
+    "attack_breakdown": {
+      "SN": {
+        "total_copies": 2680,
+        "v3_detected": 2680,
+        "v3_recall_pct": 100.0,
+        "base_detected": 1734,
+        "base_recall_pct": 64.70149253731343
+      },
+      "SPN": {
+        "total_copies": 2680,
+        "v3_detected": 2680,
+        "v3_recall_pct": 100.0,
+        "base_detected": 1961,
+        "base_recall_pct": 73.17164179104478
+      },
+      "GC": {
+        "total_copies": 1072,
+        "v3_detected": 1072,
+        "v3_recall_pct": 100.0,
+        "base_detected": 998,
+        "base_recall_pct": 93.09701492537313
+      },
+      "BA": {
+        "total_copies": 1072,
+        "v3_detected": 1072,
+        "v3_recall_pct": 100.0,
+        "base_detected": 905,
+        "base_recall_pct": 84.42164179104478
+      },
+      "CA": {
+        "total_copies": 1072,
+        "v3_detected": 1072,
+        "v3_recall_pct": 100.0,
+        "base_detected": 1072,
+        "base_recall_pct": 100.0
+      },
+      "GLF": {
+        "total_copies": 2144,
+        "v3_detected": 2144,
+        "v3_recall_pct": 100.0,
+        "base_detected": 2134,
+        "base_recall_pct": 99.53358208955224
+      },
+      "JC": {
+        "total_copies": 2144,
+        "v3_detected": 2144,
+        "v3_recall_pct": 100.0,
+        "base_detected": 2144,
+        "base_recall_pct": 100.0
+      },
+      "IS": {
+        "total_copies": 1608,
+        "v3_detected": 1608,
+        "v3_recall_pct": 100.0,
+        "base_detected": 1604,
+        "base_recall_pct": 99.75124378109453
+      },
+      "WE": {
+        "total_copies": 2680,
+        "v3_detected": 2680,
+        "v3_recall_pct": 100.0,
+        "base_detected": 2680,
+        "base_recall_pct": 100.0
+      },
+      "CO": {
+        "total_copies": 2680,
+        "v3_detected": 2090,
+        "v3_recall_pct": 77.98507462686567,
+        "base_detected": 2614,
+        "base_recall_pct": 97.53731343283583
+      }
+    }
+  },
+  "gallery_retrieval": {
+    "gallery_size": 268,
+    "query_size": 19832,
+    "proposed_v3": {
+      "top1_accuracy_pct": 99.9798305768455,
+      "top5_accuracy_pct": 99.99495764421138,
+      "top10_accuracy_pct": 100.0,
+      "mrr": 0.9998823450315988,
+      "search_latency_ms": 0.012777273863638154
+    },
+    "base_paper": {
+      "top1_accuracy_pct": 98.63352158128278,
+      "top5_accuracy_pct": 99.74283985478016,
+      "top10_accuracy_pct": 99.89411052843889,
+      "mrr": 0.9913419949800546,
+      "search_latency_ms": 0.0012544746021918589
+    }
+  },
+  "resource_and_storage": {
+    "proposed_v3": {
+      "feature_dimension": 3196,
+      "storage_per_image_kb": 12.484375,
+      "database_100k_mb": 1223.4443664550781,
+      "database_100k_gb": 1.1947698891162872,
+      "extraction_speed_ms": 19.8,
+      "search_latency_ms": 0.012777273863638154
+    },
+    "base_paper": {
+      "feature_dimension": 56,
+      "storage_per_image_kb": 0.21875,
+      "database_100k_mb": 21.43707275390625,
+      "database_100k_gb": 0.020934641361236572,
+      "extraction_speed_ms": 898.41,
+      "search_latency_ms": 0.0012544746021918589
+    }
+  }
+}

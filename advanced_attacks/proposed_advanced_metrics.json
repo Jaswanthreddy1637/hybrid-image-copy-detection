@@ -1,0 +1,172 @@
+{
+  "attacks": {
+    "HF": {
+      "name": "Horizontal Flip (Mirroring)",
+      "total": 1338,
+      "tp": 21,
+      "recall": 1.5695067264573992,
+      "mean_sim": 0.16815838121826424,
+      "min_sim": -0.6698336005210876,
+      "max_sim": 0.8218958377838135
+    },
+    "VF": {
+      "name": "Vertical Flip",
+      "total": 1338,
+      "tp": 10,
+      "recall": 0.7473841554559043,
+      "mean_sim": 0.11881157307591851,
+      "min_sim": -0.5143219232559204,
+      "max_sim": 0.8041245937347412
+    },
+    "ROT15": {
+      "name": "Rotation 15 deg",
+      "total": 1338,
+      "tp": 14,
+      "recall": 1.046337817638266,
+      "mean_sim": 0.29754841215100886,
+      "min_sim": -0.08720188587903976,
+      "max_sim": 0.7906432747840881
+    },
+    "ROT30": {
+      "name": "Rotation 30 deg",
+      "total": 1338,
+      "tp": 0,
+      "recall": 0.0,
+      "mean_sim": 0.1183931970553406,
+      "min_sim": -0.2208346575498581,
+      "max_sim": 0.5368802547454834
+    },
+    "ROT45": {
+      "name": "Rotation 45 deg",
+      "total": 1338,
+      "tp": 0,
+      "recall": 0.0,
+      "mean_sim": 0.0613790192565289,
+      "min_sim": -0.2846274971961975,
+      "max_sim": 0.4288199841976166
+    },
+    "ROT90": {
+      "name": "Rotation 90 deg",
+      "total": 1338,
+      "tp": 0,
+      "recall": 0.0,
+      "mean_sim": 0.029381591724498515,
+      "min_sim": -0.35861217975616455,
+      "max_sim": 0.6260327100753784
+    },
+    "CROP20": {
+      "name": "Crop 20% & Zoom",
+      "total": 1338,
+      "tp": 40,
+      "recall": 2.9895366218236172,
+      "mean_sim": 0.3604191465855622,
+      "min_sim": -0.2335469126701355,
+      "max_sim": 0.8761013746261597
+    },
+    "CROP35": {
+      "name": "Crop 35% & Zoom",
+      "total": 1338,
+      "tp": 51,
+      "recall": 3.811659192825112,
+      "mean_sim": 0.343031205539696,
+      "min_sim": -0.4637572765350342,
+      "max_sim": 0.9280866980552673
+    },
+    "CROP50": {
+      "name": "Heavy Crop 50% & Zoom",
+      "total": 1338,
+      "tp": 0,
+      "recall": 0.0,
+      "mean_sim": 0.10880523221382384,
+      "min_sim": -0.2788063883781433,
+      "max_sim": 0.5442063212394714
+    },
+    "TEXT": {
+      "name": "Diagonal Copyright Text Overlay",
+      "total": 1338,
+      "tp": 1338,
+      "recall": 100.0,
+      "mean_sim": 0.9905679893244186,
+      "min_sim": 0.9483017325401306,
+      "max_sim": 0.9993937015533447
+    },
+    "BANNER": {
+      "name": "News / Watermark Banner Overlay",
+      "total": 1338,
+      "tp": 1335,
+      "recall": 99.77578475336323,
+      "mean_sim": 0.8763358517256197,
+      "min_sim": 0.6151479482650757,
+      "max_sim": 0.9825372099876404
+    },
+    "MOS5": {
+      "name": "5x5 Mosaic (Pixelation)",
+      "total": 1338,
+      "tp": 1338,
+      "recall": 100.0,
+      "mean_sim": 0.9756793373101496,
+      "min_sim": 0.8328448534011841,
+      "max_sim": 0.9970360398292542
+    },
+    "MOS15": {
+      "name": "15x15 Heavy Mosaic / Blur",
+      "total": 1338,
+      "tp": 517,
+      "recall": 38.639760837070256,
+      "mean_sim": 0.6151600121248998,
+      "min_sim": 0.18288150429725647,
+      "max_sim": 0.9130843877792358
+    },
+    "PERSPECTIVE": {
+      "name": "Angled 3D Perspective Warp",
+      "total": 1338,
+      "tp": 3,
+      "recall": 0.2242152466367713,
+      "mean_sim": 0.23303556357994495,
+      "min_sim": -0.19461683928966522,
+      "max_sim": 0.7478026747703552
+    },
+    "SHEAR": {
+      "name": "Affine Shearing Skew",
+      "total": 1338,
+      "tp": 85,
+      "recall": 6.352765321375187,
+      "mean_sim": 0.37781860969591086,
+      "min_sim": -0.14424927532672882,
+      "max_sim": 0.9109262228012085
+    },
+    "COLOR": {
+      "name": "Color Jitter (Hue+Sat Boost)",
+      "total": 1338,
+      "tp": 1338,
+      "recall": 100.0,
+      "mean_sim": 0.9728814734115373,
+      "min_sim": 0.6704849600791931,
+      "max_sim": 0.9993489980697632
+    },
+    "SEPIA": {
+      "name": "Vintage Sepia Tone Filter",
+      "total": 1338,
+      "tp": 1338,
+      "recall": 100.0,
+      "mean_sim": 0.9904197335510511,
+      "min_sim": 0.8352553844451904,
+      "max_sim": 0.9995757937431335
+    },
+    "MBLUR": {
+      "name": "Directional Motion Blur (15px)",
+      "total": 1338,
+      "tp": 1338,
+      "recall": 100.0,
+      "mean_sim": 0.9544077161003478,
+      "min_sim": 0.7169580459594727,
+      "max_sim": 0.9983295798301697
+    }
+  },
+  "summary": {
+    "total_queries": 24084,
+    "total_detected": 8766,
+    "overall_recall": 36.39760837070254,
+    "threshold": 0.65
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "evaluation_date": "2026-11-23 19:02:32",
+  "feature_version": "V3 (strict orthonormal moment basis + encoder_model_v3.h5)",
+  "split": {
+    "held_out_test_originals": 268,
+    "held_out_test_queries": 19832
+  },
+  "ablation_metrics": {
+    "Autoencoder Global Alone": {
+      "dimensions": 256,
+      "storage_per_image_kb": 1.0,
+      "storage_100k_db_mb": 97.998046875,
+      "top1_recall_pct": 99.69241629689391,
+      "top5_recall_pct": 99.93444937474789,
+      "top10_recall_pct": 99.94957644211375,
+      "mrr": 0.9979545443631264
+    },
+    "Meixner Moments Alone (Isolated)": {
+      "dimensions": 980,
+      "storage_per_image_kb": 3.828125,
+      "storage_100k_db_mb": 375.1487731933594,
+      "top1_recall_pct": 99.959661153691,
+      "top5_recall_pct": 99.99495764421138,
+      "top10_recall_pct": 100.0,
+      "mrr": 0.9997730939895119
+    },
+    "Krawtchouk Moments Alone (Isolated)": {
+      "dimensions": 980,
+      "storage_per_image_kb": 3.828125,
+      "storage_100k_db_mb": 375.1487731933594,
+      "top1_recall_pct": 99.82855990318676,
+      "top5_recall_pct": 99.93444937474789,
+      "top10_recall_pct": 99.94957644211375,
+      "mrr": 0.9987877936571967
+    },
+    "Tchebichef Moments Alone (Isolated)": {
+      "dimensions": 980,
+      "storage_per_image_kb": 3.828125,
+      "storage_100k_db_mb": 375.1487731933594,
+      "top1_recall_pct": 99.97478822105688,
+      "top5_recall_pct": 100.0,
+      "top10_recall_pct": 100.0,
+      "mrr": 0.9998529312894984
+    },
+    "Triple Moments Combined": {
+      "dimensions": 2940,
+      "storage_per_image_kb": 11.484375,
+      "storage_100k_db_mb": 1125.4463195800781,
+      "top1_recall_pct": 99.9798305768455,
+      "top5_recall_pct": 99.99495764421138,
+      "top10_recall_pct": 100.0,
+      "mrr": 0.9998739411052844
+    },
+    "Full Proposed Framework (AE + 3 Moments)": {
+      "dimensions": 3196,
+      "storage_per_image_kb": 12.484375,
+      "storage_100k_db_mb": 1223.4443664550781,
+      "top1_recall_pct": 99.9798305768455,
+      "top5_recall_pct": 99.99495764421138,
+      "top10_recall_pct": 100.0,
+      "mrr": 0.9998823450315988
+    }
+  }
+}

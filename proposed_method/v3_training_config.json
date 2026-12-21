@@ -1,0 +1,16 @@
+{
+  "seed": 42,
+  "image_size": [
+    224,
+    224
+  ],
+  "latent_dim": 256,
+  "batch_size": 16,
+  "epochs": 6,
+  "learning_rate": 0.001,
+  "train_samples": 936,
+  "val_samples": 134,
+  "test_samples_held_out": 268,
+  "output_model_path": "C:\\Users\\jaswa\\Downloads\\Honors\\MyWork\\proposed_method\\encoder_model_v3.h5",
+  "timestamp": "2026-11-23 18:23:31"
+}

@@ -1,0 +1,525 @@
+{
+  "benchmark_metadata": {
+    "timestamp": "2026-11-23 19:24:32",
+    "benchmark_type": "Live single-image feature extraction latency",
+    "num_sample_images": 30,
+    "num_repeats_per_image": 3,
+    "total_measurements_per_method": 90,
+    "warmup_runs_excluded": 3,
+    "timing_function": "time.perf_counter()"
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "system": "Windows",
+    "release": "11",
+    "architecture": "AMD64",
+    "processor": "AMD64 Family 25 Model 124 Stepping 0, AuthenticAMD",
+    "physical_cores": 6,
+    "logical_cores": 12,
+    "total_ram_gb": 15.27,
+    "python_version": "3.13.7",
+    "tensorflow_version": "2.21.0",
+    "numpy_version": "2.4.4",
+    "opencv_version": "5.0.0",
+    "faiss_version": "1.15.1"
+  },
+  "sample_selection": [
+    "1013_original.tif",
+    "1015_original.tif",
+    "1017_original.tif",
+    "1018_original.tif",
+    "1020_original.tif",
+    "1021_original.tif",
+    "1022_original.tif",
+    "1026_original.tif",
+    "1029_original.tif",
+    "1039_original.tif",
+    "1045_original.tif",
+    "1046_original.tif",
+    "104_original.tif",
+    "1052_original.tif",
+    "1057_original.tif",
+    "1013_SN_0.001.tif",
+    "1013_SPN_0.001.tif",
+    "1015_GC_0.75.tif",
+    "1017_BA_-10.tif",
+    "1017_CA_-10.tif",
+    "1017_GLF_0.3.tif",
+    "1017_JC_100.tif",
+    "1018_IS_0.5.tif",
+    "1018_WE_10.tif",
+    "1020_CO_-1.tif",
+    "1020_SN_0.001.tif",
+    "1020_SPN_0.001.tif",
+    "1021_GC_0.75.tif",
+    "1022_BA_-10.tif",
+    "1022_CA_-10.tif"
+  ],
+  "summary_statistics": {
+    "proposed_v3": {
+      "mean_ms": 30.49,
+      "std_ms": 3.78,
+      "median_ms": 29.73,
+      "throughput_img_per_sec": 32.8
+    },
+    "base_paper": {
+      "mean_ms": 897.5,
+      "std_ms": 95.92,
+      "median_ms": 899.45,
+      "throughput_img_per_sec": 1.11
+    },
+    "measured_speedup_factor": 29.44
+  },
+  "per_image_measurements": [
+    {
+      "filename": "1013_original.tif",
+      "v3_repeats_ms": [
+        38.98,
+        41.26,
+        37.68
+      ],
+      "v3_mean_ms": 39.3,
+      "base_repeats_ms": [
+        894.82,
+        941.18,
+        870.82
+      ],
+      "base_mean_ms": 902.28
+    },
+    {
+      "filename": "1015_original.tif",
+      "v3_repeats_ms": [
+        32.83,
+        33.0,
+        32.69
+      ],
+      "v3_mean_ms": 32.84,
+      "base_repeats_ms": [
+        791.54,
+        959.64,
+        1006.44
+      ],
+      "base_mean_ms": 919.2
+    },
+    {
+      "filename": "1017_original.tif",
+      "v3_repeats_ms": [
+        33.9,
+        30.43,
+        32.17
+      ],
+      "v3_mean_ms": 32.17,
+      "base_repeats_ms": [
+        1002.53,
+        1012.02,
+        1100.07
+      ],
+      "base_mean_ms": 1038.2
+    },
+    {
+      "filename": "1018_original.tif",
+      "v3_repeats_ms": [
+        37.12,
+        29.1,
+        28.48
+      ],
+      "v3_mean_ms": 31.57,
+      "base_repeats_ms": [
+        1115.31,
+        984.09,
+        942.35
+      ],
+      "base_mean_ms": 1013.91
+    },
+    {
+      "filename": "1020_original.tif",
+      "v3_repeats_ms": [
+        29.58,
+        26.09,
+        27.78
+      ],
+      "v3_mean_ms": 27.81,
+      "base_repeats_ms": [
+        958.41,
+        985.08,
+        922.1
+      ],
+      "base_mean_ms": 955.2
+    },
+    {
+      "filename": "1021_original.tif",
+      "v3_repeats_ms": [
+        29.88,
+        27.25,
+        29.37
+      ],
+      "v3_mean_ms": 28.83,
+      "base_repeats_ms": [
+        923.92,
+        1037.03,
+        803.04
+      ],
+      "base_mean_ms": 921.33
+    },
+    {
+      "filename": "1022_original.tif",
+      "v3_repeats_ms": [
+        31.52,
+        27.47,
+        28.21
+      ],
+      "v3_mean_ms": 29.07,
+      "base_repeats_ms": [
+        811.23,
+        903.38,
+        852.82
+      ],
+      "base_mean_ms": 855.81
+    },
+    {
+      "filename": "1026_original.tif",
+      "v3_repeats_ms": [
+        32.07,
+        28.73,
+        27.38
+      ],
+      "v3_mean_ms": 29.39,
+      "base_repeats_ms": [
+        804.98,
+        776.78,
+        963.18
+      ],
+      "base_mean_ms": 848.31
+    },
+    {
+      "filename": "1029_original.tif",
+      "v3_repeats_ms": [
+        28.86,
+        28.64,
+        30.74
+      ],
+      "v3_mean_ms": 29.41,
+      "base_repeats_ms": [
+        847.87,
+        943.29,
+        780.97
+      ],
+      "base_mean_ms": 857.38
+    },
+    {
+      "filename": "1039_original.tif",
+      "v3_repeats_ms": [
+        29.93,
+        27.36,
+        28.4
+      ],
+      "v3_mean_ms": 28.56,
+      "base_repeats_ms": [
+        755.11,
+        819.62,
+        788.92
+      ],
+      "base_mean_ms": 787.88
+    },
+    {
+      "filename": "1045_original.tif",
+      "v3_repeats_ms": [
+        31.24,
+        28.01,
+        25.74
+      ],
+      "v3_mean_ms": 28.33,
+      "base_repeats_ms": [
+        814.8,
+        724.68,
+        741.58
+      ],
+      "base_mean_ms": 760.35
+    },
+    {
+      "filename": "1046_original.tif",
+      "v3_repeats_ms": [
+        28.55,
+        29.36,
+        26.8
+      ],
+      "v3_mean_ms": 28.24,
+      "base_repeats_ms": [
+        757.92,
+        851.47,
+        773.86
+      ],
+      "base_mean_ms": 794.42
+    },
+    {
+      "filename": "104_original.tif",
+      "v3_repeats_ms": [
+        28.7,
+        27.5,
+        27.22
+      ],
+      "v3_mean_ms": 27.81,
+      "base_repeats_ms": [
+        769.59,
+        820.51,
+        780.31
+      ],
+      "base_mean_ms": 790.14
+    },
+    {
+      "filename": "1052_original.tif",
+      "v3_repeats_ms": [
+        30.92,
+        27.78,
+        28.78
+      ],
+      "v3_mean_ms": 29.16,
+      "base_repeats_ms": [
+        886.29,
+        922.32,
+        954.62
+      ],
+      "base_mean_ms": 921.08
+    },
+    {
+      "filename": "1057_original.tif",
+      "v3_repeats_ms": [
+        31.08,
+        32.44,
+        33.14
+      ],
+      "v3_mean_ms": 32.22,
+      "base_repeats_ms": [
+        819.3,
+        912.61,
+        922.72
+      ],
+      "base_mean_ms": 884.88
+    },
+    {
+      "filename": "1013_SN_0.001.tif",
+      "v3_repeats_ms": [
+        32.58,
+        33.14,
+        32.33
+      ],
+      "v3_mean_ms": 32.68,
+      "base_repeats_ms": [
+        1077.58,
+        1209.89,
+        1075.67
+      ],
+      "base_mean_ms": 1121.05
+    },
+    {
+      "filename": "1013_SPN_0.001.tif",
+      "v3_repeats_ms": [
+        33.35,
+        33.76,
+        29.75
+      ],
+      "v3_mean_ms": 32.29,
+      "base_repeats_ms": [
+        1082.05,
+        995.43,
+        982.51
+      ],
+      "base_mean_ms": 1020.0
+    },
+    {
+      "filename": "1015_GC_0.75.tif",
+      "v3_repeats_ms": [
+        31.54,
+        31.96,
+        28.95
+      ],
+      "v3_mean_ms": 30.82,
+      "base_repeats_ms": [
+        795.28,
+        888.21,
+        959.66
+      ],
+      "base_mean_ms": 881.05
+    },
+    {
+      "filename": "1017_BA_-10.tif",
+      "v3_repeats_ms": [
+        29.94,
+        26.93,
+        24.93
+      ],
+      "v3_mean_ms": 27.27,
+      "base_repeats_ms": [
+        877.45,
+        847.9,
+        878.91
+      ],
+      "base_mean_ms": 868.09
+    },
+    {
+      "filename": "1017_CA_-10.tif",
+      "v3_repeats_ms": [
+        28.79,
+        26.88,
+        27.84
+      ],
+      "v3_mean_ms": 27.84,
+      "base_repeats_ms": [
+        982.33,
+        1019.85,
+        837.24
+      ],
+      "base_mean_ms": 946.47
+    },
+    {
+      "filename": "1017_GLF_0.3.tif",
+      "v3_repeats_ms": [
+        35.33,
+        50.55,
+        38.3
+      ],
+      "v3_mean_ms": 41.39,
+      "base_repeats_ms": [
+        884.23,
+        960.5,
+        902.98
+      ],
+      "base_mean_ms": 915.9
+    },
+    {
+      "filename": "1017_JC_100.tif",
+      "v3_repeats_ms": [
+        34.57,
+        28.47,
+        27.19
+      ],
+      "v3_mean_ms": 30.08,
+      "base_repeats_ms": [
+        921.56,
+        942.74,
+        934.36
+      ],
+      "base_mean_ms": 932.88
+    },
+    {
+      "filename": "1018_IS_0.5.tif",
+      "v3_repeats_ms": [
+        29.47,
+        26.4,
+        26.92
+      ],
+      "v3_mean_ms": 27.6,
+      "base_repeats_ms": [
+        947.58,
+        945.9,
+        924.17
+      ],
+      "base_mean_ms": 939.22
+    },
+    {
+      "filename": "1018_WE_10.tif",
+      "v3_repeats_ms": [
+        27.42,
+        26.59,
+        27.98
+      ],
+      "v3_mean_ms": 27.33,
+      "base_repeats_ms": [
+        895.92,
+        874.01,
+        805.26
+      ],
+      "base_mean_ms": 858.39
+    },
+    {
+      "filename": "1020_CO_-1.tif",
+      "v3_repeats_ms": [
+        32.19,
+        27.25,
+        25.86
+      ],
+      "v3_mean_ms": 28.43,
+      "base_repeats_ms": [
+        904.51,
+        938.52,
+        790.48
+      ],
+      "base_mean_ms": 877.84
+    },
+    {
+      "filename": "1020_SN_0.001.tif",
+      "v3_repeats_ms": [
+        30.48,
+        27.4,
+        30.92
+      ],
+      "v3_mean_ms": 29.6,
+      "base_repeats_ms": [
+        889.56,
+        854.55,
+        817.43
+      ],
+      "base_mean_ms": 853.85
+    },
+    {
+      "filename": "1020_SPN_0.001.tif",
+      "v3_repeats_ms": [
+        32.45,
+        30.64,
+        29.72
+      ],
+      "v3_mean_ms": 30.94,
+      "base_repeats_ms": [
+        806.16,
+        799.2,
+        820.21
+      ],
+      "base_mean_ms": 808.52
+    },
+    {
+      "filename": "1021_GC_0.75.tif",
+      "v3_repeats_ms": [
+        30.1,
+        27.12,
+        28.84
+      ],
+      "v3_mean_ms": 28.69,
+      "base_repeats_ms": [
+        910.74,
+        987.7,
+        938.17
+      ],
+      "base_mean_ms": 945.54
+    },
+    {
+      "filename": "1022_BA_-10.tif",
+      "v3_repeats_ms": [
+        33.34,
+        31.18,
+        31.11
+      ],
+      "v3_mean_ms": 31.87,
+      "base_repeats_ms": [
+        786.39,
+        909.49,
+        794.21
+      ],
+      "base_mean_ms": 830.03
+    },
+    {
+      "filename": "1022_CA_-10.tif",
+      "v3_repeats_ms": [
+        31.35,
+        34.63,
+        33.44
+      ],
+      "v3_mean_ms": 33.14,
+      "base_repeats_ms": [
+        1035.31,
+        804.76,
+        787.17
+      ],
+      "base_mean_ms": 875.75
+    }
+  ]
+}
