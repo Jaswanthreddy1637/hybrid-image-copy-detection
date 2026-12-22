@@ -36,22 +36,34 @@ To prevent data leakage, the **1,338 UCID original identities** (100,350 total i
 
 > *Baseline comparison numbers come from our local reimplementation (`base_paper/base_method.py`) of Yu et al., ACM TOMM 2024 evaluated under the exact same identity-disjoint UCID protocol.*
 
-### 1. Paired-Copy Detection & Gallery Retrieval (Held-Out Test Set)
+### 1. Standard UCID Benchmark — Strict 5.33M Negative-Pair Evaluation (19,832 Test Queries)
 
-| Metric | Proposed V3 | Baseline Reimplementation | Delta |
-| :--- | :---: | :---: | :---: |
-| **Detection Recall** | **97.03%** | 89.99% | **+7.04%** |
-| **Detection Precision** | **100.00%** | 99.95% | **+0.05%** |
-| **Detection F1-Score** | **98.49%** | 94.71% | **+3.78%** |
-| **Observed False Positives** | **0 / 35,778** (0.0000%) | 9 / 35,778 (0.0252%) | **-9 false alarms** |
-| **Top-1 Retrieval Accuracy** | **99.98%** | 98.63% | **+1.35%** |
-| **Top-5 Retrieval Accuracy** | **99.99%** | 99.74% | **+0.25%** |
-| **Mean Reciprocal Rank (MRR)** | **0.9999** | 0.9913 | **+0.0086** |
-| **Mean Extraction Latency** | **30.49 ms/img** (32.80 img/s) | 897.50 ms/img (1.11 img/s) | **29.44× faster** |
-| **FAISS Search Latency** | 0.0128 ms/query | 0.0013 ms/query | Real-time (<0.02 ms) |
+Evaluated on **19,832 positive copy pairs** and **5,330,922 negative pairs** (5,295,144 attacked-copy vs. wrong-original pairs + 35,778 clean-vs-clean pairs) from [`proposed_method/v3_strict_evaluation_report.json`](proposed_method/v3_strict_evaluation_report.json):
 
-- **100.00% recall** achieved across **9 of 10** standard attack families (including **+35.30%** on Speckle Noise and **+26.83%** on Salt-and-Pepper Noise).
-- **Known Trade-Offs:** The 3,196-D descriptor uses ~57× more raw vector storage than the 56-D baseline (`1.195 GiB` vs. `21.44 MiB` for 100,350 float32 vectors), and fixed $7 \times 7$ block partitioning degrades under severe spatial cropping (`CO`: 77.99% vs. 97.54% baseline) and unconstrained large rotations/warps (documented in `advanced_attacks/proposed_advanced_metrics.json`).
+| Metric | Proposed V3 ($\tau = 0.54$) | Proposed V3 ($\tau = 0.70$, strict) | Baseline Reimpl. ($\tau = 33.0$) | Baseline ($\tau = 60.0$, paper default) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Detection Recall (TPR)** | **97.03%** | 93.18% | 89.99% | 98.27% |
+| **Detection Precision** | **99.97%** | **100.00%** | 95.05% | 14.44% |
+| **Detection F1-Score** | **98.47%** | 96.47% | 92.45% | 25.18% |
+| **False Positive Rate (FPR)** | **0.00011%** (6 FPs) | **0.00000%** (0 FPs) | 0.01744% (930 FPs) | 2.16580% (115,457 FPs) |
+| **ROC-AUC** | **0.999982** | **0.999982** | 0.998435 | 0.998435 |
+| **Equal Error Rate (EER)** | **0.1663%** | **0.1663%** | 1.8565% | 1.8565% |
+| **Top-1 Retrieval (268 / 1,338 gallery)** | **99.98% / 99.94%** | — | 98.63% / 96.98% | — |
+| **Mean Extraction Latency** | **30.49 ms/img** (32.80 img/s) | **30.49 ms/img** | 897.50 ms/img (1.11 img/s) | 897.50 ms/img |
+
+### 2. Hard 18-Attack & Combined 28-Attack Held-Out Benchmark (`24,656` Queries)
+
+Evaluated both frozen V3 and the Base Paper reimplementation on the 268 held-out test IDs (`4,824` hard queries across `ucid_advanced_manipulated`, [`advanced_attacks/v3_vs_base_advanced_report.json`](advanced_attacks/v3_vs_base_advanced_report.json)):
+
+| Benchmark Scope | Metric | Proposed V3 ($\tau = 0.54$) | Baseline Reimpl. ($\tau = 33.0$) |
+| :--- | :--- | :---: | :---: |
+| **Hard 18-Attack Suite** (`4,824` queries) | Detection Recall / F1 | **37.85%** / **54.80%** | 32.61% / 48.79% |
+| **Hard 18-Attack Suite** (`4,824` queries) | Top-1 Retrieval / MRR | 54.75% / 0.5813 | **67.93%** / **0.7324** |
+| **Combined 28-Attack Suite** (`24,656` queries) | **Combined Detection Recall** | **85.45%** | 78.76% |
+| **Combined 28-Attack Suite** (`24,656` queries) | **Combined Top-1 Retrieval** | 91.13% | **92.63%** |
+
+- **Complementary Trade-Off Revealed:** V3 achieves **100.00% recall** on `BANNER` (vs. 11.57% baseline), `SEPIA` (vs. 0.37%), `MBLUR` (vs. 0.75%), `COLOR` (vs. 16.04%), `MOS5` (vs. 30.22%), `TEXT` (vs. 79.85%), and **66.79%** on `MOS15` (vs. 0.00%), while running **29.44× faster**. Conversely, the baseline's VGG16+3D-DWT+t-SVD generalizes better on spatial crops/flips/warps (`CROP20`, `PERSPECTIVE`, `HF`, `SHEAR`), where V3's fixed $7\times 7$ Cartesian blocks lose alignment.
+- **Storage Trade-Off:** The 3,196-D descriptor uses ~57× more raw vector storage than the 56-D baseline (`1.195 GiB` vs. `21.44 MiB` for 100,350 float32 vectors).
 
 ![Detection Metrics](presentation/charts/detection_metrics.png)
 ![Noise Robustness](presentation/charts/noise_robustness.png)

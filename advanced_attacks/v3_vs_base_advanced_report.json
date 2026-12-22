@@ -1,0 +1,185 @@
+{
+  "split": {
+    "test_originals": 268,
+    "test_queries": 4824,
+    "negative_pairs": 1323786
+  },
+  "threshold_independent": {
+    "proposed_v3": {
+      "roc_auc": 0.8648,
+      "eer_pct": 21.56,
+      "eer_tau": 0.0735
+    },
+    "base_paper": {
+      "roc_auc": 0.9392,
+      "eer_pct": 13.66,
+      "eer_tau": 90.48
+    }
+  },
+  "detection": {
+    "v3_tau_054": {
+      "threshold": 0.54,
+      "tp": 1826,
+      "fn": 2998,
+      "fp": 14,
+      "tn": 1323772,
+      "recall_pct": 37.85,
+      "precision_pct": 99.24,
+      "fpr_pct": 0.00106,
+      "f1_pct": 54.8
+    },
+    "v3_tau_065": {
+      "threshold": 0.65,
+      "tp": 1681,
+      "fn": 3143,
+      "fp": 0,
+      "tn": 1323786,
+      "recall_pct": 34.85,
+      "precision_pct": 100.0,
+      "fpr_pct": 0.0,
+      "f1_pct": 51.68
+    },
+    "base_tau_33": {
+      "threshold": 33.0,
+      "tp": 1573,
+      "fn": 3251,
+      "fp": 51,
+      "tn": 1323735,
+      "recall_pct": 32.61,
+      "precision_pct": 96.86,
+      "fpr_pct": 0.00385,
+      "f1_pct": 48.79
+    }
+  },
+  "retrieval_268_gallery": {
+    "proposed_v3": {
+      "top1_pct": 54.75,
+      "top5_pct": 62.67,
+      "top10_pct": 66.52,
+      "mrr": 0.5813
+    },
+    "base_paper": {
+      "top1_pct": 67.93,
+      "top5_pct": 80.22,
+      "top10_pct": 84.97,
+      "mrr": 0.7324
+    }
+  },
+  "per_attack": {
+    "HF": {
+      "count": 268,
+      "v3_recall_054_pct": 1.49,
+      "v3_recall_065_pct": 0.37,
+      "base_recall_33_pct": 65.67
+    },
+    "VF": {
+      "count": 268,
+      "v3_recall_054_pct": 0.75,
+      "v3_recall_065_pct": 0.37,
+      "base_recall_33_pct": 29.85
+    },
+    "ROT15": {
+      "count": 268,
+      "v3_recall_054_pct": 0.75,
+      "v3_recall_065_pct": 0.0,
+      "base_recall_33_pct": 48.51
+    },
+    "ROT30": {
+      "count": 268,
+      "v3_recall_054_pct": 0.0,
+      "v3_recall_065_pct": 0.0,
+      "base_recall_33_pct": 9.7
+    },
+    "ROT45": {
+      "count": 268,
+      "v3_recall_054_pct": 0.0,
+      "v3_recall_065_pct": 0.0,
+      "base_recall_33_pct": 4.1
+    },
+    "ROT90": {
+      "count": 268,
+      "v3_recall_054_pct": 0.0,
+      "v3_recall_065_pct": 0.0,
+      "base_recall_33_pct": 5.6
+    },
+    "CROP20": {
+      "count": 268,
+      "v3_recall_054_pct": 1.87,
+      "v3_recall_065_pct": 0.75,
+      "base_recall_33_pct": 87.69
+    },
+    "CROP35": {
+      "count": 268,
+      "v3_recall_054_pct": 2.24,
+      "v3_recall_065_pct": 1.12,
+      "base_recall_33_pct": 54.48
+    },
+    "CROP50": {
+      "count": 268,
+      "v3_recall_054_pct": 0.0,
+      "v3_recall_065_pct": 0.0,
+      "base_recall_33_pct": 3.73
+    },
+    "TEXT": {
+      "count": 268,
+      "v3_recall_054_pct": 100.0,
+      "v3_recall_065_pct": 100.0,
+      "base_recall_33_pct": 79.85
+    },
+    "BANNER": {
+      "count": 268,
+      "v3_recall_054_pct": 100.0,
+      "v3_recall_065_pct": 100.0,
+      "base_recall_33_pct": 11.57
+    },
+    "MOS5": {
+      "count": 268,
+      "v3_recall_054_pct": 100.0,
+      "v3_recall_065_pct": 100.0,
+      "base_recall_33_pct": 30.22
+    },
+    "MOS15": {
+      "count": 268,
+      "v3_recall_054_pct": 66.79,
+      "v3_recall_065_pct": 22.76,
+      "base_recall_33_pct": 0.0
+    },
+    "PERSPECTIVE": {
+      "count": 268,
+      "v3_recall_054_pct": 0.0,
+      "v3_recall_065_pct": 0.0,
+      "base_recall_33_pct": 78.73
+    },
+    "SHEAR": {
+      "count": 268,
+      "v3_recall_054_pct": 7.46,
+      "v3_recall_065_pct": 1.87,
+      "base_recall_33_pct": 60.07
+    },
+    "COLOR": {
+      "count": 268,
+      "v3_recall_054_pct": 100.0,
+      "v3_recall_065_pct": 100.0,
+      "base_recall_33_pct": 16.04
+    },
+    "SEPIA": {
+      "count": 268,
+      "v3_recall_054_pct": 100.0,
+      "v3_recall_065_pct": 100.0,
+      "base_recall_33_pct": 0.37
+    },
+    "MBLUR": {
+      "count": 268,
+      "v3_recall_054_pct": 100.0,
+      "v3_recall_065_pct": 100.0,
+      "base_recall_33_pct": 0.75
+    }
+  },
+  "combined_28_attacks": {
+    "total_queries_28_attacks": 24656,
+    "v3_combined_recall_054_pct": 85.45,
+    "base_combined_recall_33_pct": 78.76,
+    "v3_combined_top1_pct": 91.13,
+    "base_combined_top1_pct": 92.63
+  }
+}
