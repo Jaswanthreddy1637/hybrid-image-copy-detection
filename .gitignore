@@ -1,5 +1,6 @@
 # Massive generated descriptor databases (exceed GitHub 100 MB limit)
 *.csv
+*.npz
 
 # Model weight binaries (50+ MB each; retrain via v3_train_encoder.py or host on GitHub Releases)
 *.h5

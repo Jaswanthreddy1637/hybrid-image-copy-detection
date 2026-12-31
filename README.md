@@ -12,11 +12,11 @@ This repository implements a leakage-safe, fast perceptual hashing and retrieval
 Each $224 \times 224$ input image is mapped into an L2-normalized **3,196-dimensional** descriptor:
 
 1. **Global Semantic Branch (256-D):**  
-   A 4-block Convolutional Autoencoder (`proposed_method/v3_train_encoder.py`) trained strictly on **936 clean UCID training originals** (6 epochs, validation MSE `0.0281`) extracts high-level scene semantics in a single forward pass.
+   A 4-block Convolutional Autoencoder (`proposed_method/v3_train_encoder.py`) trained strictly on **936 clean UCID training originals** (6 epochs, validation MSE `0.02815`) extracts high-level scene semantics in `28.94 ms/img`.
 2. **Local Structural Branch (2,940-D):**  
-   The grayscale image is partitioned into a $7 \times 7$ grid of **49 non-overlapping $32 \times 32$ blocks**. Using precomputed singleton orthonormal bases (`||T^T T - I||_inf <= 4.77e-8`) and vectorized 3D tensor matrix multiplication (`np.matmul`), **20 coefficients** each of **Meixner, Krawtchouk, and Tchebichef** moments are extracted per block (`49 × 60 = 2,940` features).
-3. **Sub-Millisecond Retrieval (FAISS):**  
-   L2-normalized descriptors are indexed in `faiss.IndexFlatIP` so exact Cosine Similarity reduces to hardware-accelerated inner products.
+   The grayscale image is partitioned into a $7 \times 7$ grid of **49 non-overlapping $32 \times 32$ blocks**. Using precomputed singleton orthonormal bases (`||T^T T - I||_inf <= 4.77e-8`) and vectorized 3D tensor matrix multiplication (`np.matmul`), **20 coefficients** each of **Meixner, Krawtchouk, and Tchebichef** moments are extracted per block (`49 × 60 = 2,940` features in `1.48 ms/img`).
+3. **Equal-Energy Branch Balancing (`V3-Bal`) & Sub-Millisecond Retrieval (FAISS):**  
+   Naive concatenation leaves the 256-D global latent vector with norm `0.0870` vs. `0.9953` for the 2,940-D local vector. Equal-energy branch normalization (`[g/||g||_2; l/||l||_2] / sqrt(2)`, zero extra extraction cost) restores balanced global--local synergy inside `faiss.IndexFlatIP` (`0.0128 ms/query`).
 
 ---
 
@@ -65,6 +65,26 @@ Evaluated both frozen V3 and the Base Paper reimplementation on the 268 held-out
 - **Complementary Trade-Off Revealed:** V3 achieves **100.00% recall** on `BANNER` (vs. 11.57% baseline), `SEPIA` (vs. 0.37%), `MBLUR` (vs. 0.75%), `COLOR` (vs. 16.04%), `MOS5` (vs. 30.22%), `TEXT` (vs. 79.85%), and **66.79%** on `MOS15` (vs. 0.00%), while running **29.44× faster**. Conversely, the baseline's VGG16+3D-DWT+t-SVD generalizes better on spatial crops/flips/warps (`CROP20`, `PERSPECTIVE`, `HF`, `SHEAR`), where V3's fixed $7\times 7$ Cartesian blocks lose alignment.
 - **Storage Trade-Off:** The 3,196-D descriptor uses ~57× more raw vector storage than the 56-D baseline (`1.195 GiB` vs. `21.44 MiB` for 100,350 float32 vectors).
 
+### 3. Severe-Intensity UCID & Zero-Shot INRIA Copydays + Oxford Flowers-102 Benchmarks
+
+Following the multi-scheme ROC and Precision--Recall copy detection framework of Yu et al. (*ACM TOMM* 2024), we evaluated **8 schemes** under identical leakage-safe protocols across:
+- **Severe-Intensity 10-Attack UCID (`1,466,898` negative pairs, `5,360` queries):** [`external_benchmark/ucid_severe_report.json`](external_benchmark/ucid_severe_report.json) & [`external_benchmark/sota_and_pr_report.json`](external_benchmark/sota_and_pr_report.json)
+- **Zero-Shot INRIA Copydays Combined + 1,000 / 8,189 Oxford Flowers-102 (`2,748,390` to `33.5M` negative pairs, `1,799` queries):** [`external_benchmark/external_copydays_flowers_report.json`](external_benchmark/external_copydays_flowers_report.json)
+
+| Scheme | Extract (ms) | Severe UCID AUC / PRAUC / Top-1 | Zero-Shot Copydays+1k Flowers AUC / PRAUC / Top-1 |
+| :--- | :---: | :---: | :---: |
+| **`DCT-pHash` (64-bit)** | `1.37` | `0.9962` / `0.9661` / `96.27%` | `0.9604` / `0.8595` / `86.27%` |
+| **`Yu et al.` Local Reimpl. (56-D)** | `897.50` | `0.8567` / `0.4108` / `53.82%` | `0.9555` / `0.4298` / `58.09%` |
+| **`VGG16-GAP` (512-D)** | `136.71` | `0.9727` / `0.7900` / `89.78%` | `0.9896` / `0.6281` / `94.77%` |
+| **`Proposed-Global` (Conv-AE, 256-D)** | `28.94` | `0.9660` / `0.7056` / `74.59%` | `0.9520` / `0.6545` / `72.65%` |
+| **`Proposed-Local` (Moments, 2,940-D)** | `1.48` | `0.9941` / `0.9628` / `96.72%` | `0.9671` / `0.8477` / `87.49%` |
+| **`Proposed V3` (Raw Concat., 3,196-D)** | **`30.49`** | `0.9941` / `0.9628` / `96.72%` | `0.9672` / `0.8479` / `87.49%` (`86.49%` @ 8,346-gal) |
+| **`Proposed V3-Bal` (Equal-Energy, 3,196-D)** | **`30.49`** | **`0.9993`** / **`0.9789`** / **`98.82%`** | `0.9776` / **`0.8732`** / `90.22%` (**`89.33%`** @ 8,346-gal) |
+| **`VGG16-GAP + Triple Moments`** | `142.95` | **`0.9999`** / **`0.9955`** / **`99.83%`** | **`0.9921`** / **`0.9033`** / **`94.83%`** |
+
+- Across `33,525,766` Oxford Flowers-102 distractor pairs (`8,189` unseen flower images), V3 maintains realistic cross-domain precision of `96.59%` (`51` FPs at $\tau=0.54$) to `98.07%` (`28` FPs at $\tau=0.70$).
+- On Standard UCID (`5.33M` negative pairs), `Proposed V3-Bal` achieves `0.999998` ROC-AUC, `0.04%` EER, `0.9996` PRAUC, `98.96%` Opt P/R, and `100.00%` Top-1 ($G=268$).
+
 ![Detection Metrics](presentation/charts/detection_metrics.png)
 ![Noise Robustness](presentation/charts/noise_robustness.png)
 ![Extraction Speed Comparison](presentation/charts/speed_comparison.png)
@@ -91,6 +111,8 @@ Evaluated both frozen V3 and the Base Paper reimplementation on the 268 held-out
 │   └── v3_revised_academic_summary.md       # Audited thesis report
 ├── base_paper/                              # Local reimplementation of Yu et al., ACM TOMM 2024
 ├── advanced_attacks/                        # 18-attack, 25,422-image exploratory stress-test suite
+├── external_benchmark/                      # Severe UCID, Copydays+Flowers & 8-scheme PR/ROC evals
+├── paper/                                   # IEEEtran manuscript (main.tex) + vector PDF/PNG figures
 └── presentation/                            # Defense slides (.pptx), charts & speaker script
 ```
 
