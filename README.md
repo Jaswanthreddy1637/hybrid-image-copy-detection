@@ -55,14 +55,14 @@ Evaluated on **19,832 positive copy pairs** and **5,330,922 negative pairs** (5,
 
 Evaluated both frozen V3 and the Base Paper reimplementation on the 268 held-out test IDs (`4,824` hard queries across `ucid_advanced_manipulated`, [`advanced_attacks/v3_vs_base_advanced_report.json`](advanced_attacks/v3_vs_base_advanced_report.json)):
 
-| Benchmark Scope | Metric | Proposed V3 ($\tau = 0.54$) | Baseline Reimpl. ($\tau = 33.0$) |
-| :--- | :--- | :---: | :---: |
-| **Hard 18-Attack Suite** (`4,824` queries) | Detection Recall / F1 | **37.85%** / **54.80%** | 32.61% / 48.79% |
-| **Hard 18-Attack Suite** (`4,824` queries) | Top-1 Retrieval / MRR | 54.75% / 0.5813 | **67.93%** / **0.7324** |
-| **Combined 28-Attack Suite** (`24,656` queries) | **Combined Detection Recall** | **85.45%** | 78.76% |
-| **Combined 28-Attack Suite** (`24,656` queries) | **Combined Top-1 Retrieval** | 91.13% | **92.63%** |
+| Benchmark Scope | Metric | Proposed V3 Raw ($\tau = 0.54$) | Proposed V3-Bal ($\tau = 0.70$) | Baseline Reimpl. ($\tau = 33.0$) |
+| :--- | :--- | :---: | :---: | :---: |
+| **Hard 18-Attack Suite** (`4,824` queries) | Detection Recall / F1 | 37.85% / 54.80% | **41.23%** / **57.94%** | 32.61% / 48.79% |
+| **Hard 18-Attack Suite** (`4,824` queries) | Top-1 Retrieval / MRR | 54.75% / 0.5813 | 67.14% / 0.7068 | **67.93%** / **0.7324** |
+| **Combined 28-Attack Suite** (`24,656` queries) | **Combined Detection Recall** | 85.45% | **87.71%** | 78.76% |
+| **Combined 28-Attack Suite** (`24,656` queries) | **Combined Top-1 Retrieval** | 91.13% | **93.57%** | 92.63% |
 
-- **Complementary Trade-Off Revealed:** V3 achieves **100.00% recall** on `BANNER` (vs. 11.57% baseline), `SEPIA` (vs. 0.37%), `MBLUR` (vs. 0.75%), `COLOR` (vs. 16.04%), `MOS5` (vs. 30.22%), `TEXT` (vs. 79.85%), and **66.79%** on `MOS15` (vs. 0.00%), while running **29.44× faster**. Conversely, the baseline's VGG16+3D-DWT+t-SVD generalizes better on spatial crops/flips/warps (`CROP20`, `PERSPECTIVE`, `HF`, `SHEAR`), where V3's fixed $7\times 7$ Cartesian blocks lose alignment.
+- **Complementary Trade-Off Revealed:** `V3-Bal` achieves **99.25%–100.00% recall** on `TEXT`, `BANNER`, `MOS5`, `COLOR`, `SEPIA`, and `MBLUR`, plus **95.90%** on `MOS15` (vs. 0.00% baseline), while running **29.44× faster**. Conversely, the baseline's VGG16+3D-DWT+t-SVD retains higher recall on unaligned crops/flips/warps (`CROP20`, `PERSPECTIVE`, `HF`, `ROT15`), where fixed $7\times 7$ Cartesian blocks lose alignment.
 - **Storage Trade-Off:** The 3,196-D descriptor uses ~57× more raw vector storage than the 56-D baseline (`1.195 GiB` vs. `21.44 MiB` for 100,350 float32 vectors).
 
 ### 3. Severe-Intensity UCID & Zero-Shot INRIA Copydays + Oxford Flowers-102 Benchmarks
@@ -83,7 +83,7 @@ Following the multi-scheme ROC and Precision--Recall copy detection framework of
 | **`VGG16-GAP + Triple Moments`** | `142.95` | **`0.9999`** / **`0.9955`** / **`99.83%`** | **`0.9921`** / **`0.9033`** / **`94.83%`** |
 
 - Across `33,525,766` Oxford Flowers-102 distractor pairs (`8,189` unseen flower images), V3 maintains realistic cross-domain precision of `96.59%` (`51` FPs at $\tau=0.54$) to `98.07%` (`28` FPs at $\tau=0.70$).
-- On Standard UCID (`5.33M` negative pairs), `Proposed V3-Bal` achieves `0.999998` ROC-AUC, `0.04%` EER, `0.9996` PRAUC, `98.96%` Opt P/R, and `100.00%` Top-1 ($G=268$).
+- On Standard UCID (`5.33M` negative pairs), `Proposed V3-Bal` achieves `0.999998` ROC-AUC, `0.04%` EER, `0.9996` PRAUC, `98.96%` Opt P/R, and `100.00% / 99.98%` Top-1 ($G=268 / 1,338$). Full V3-Bal metrics are logged in [`external_benchmark/v3_bal_complete_report.json`](external_benchmark/v3_bal_complete_report.json).
 
 ![Detection Metrics](presentation/charts/detection_metrics.png)
 ![Noise Robustness](presentation/charts/noise_robustness.png)

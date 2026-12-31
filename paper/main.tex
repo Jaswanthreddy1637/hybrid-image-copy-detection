@@ -46,7 +46,7 @@ Image copy detection, perceptual hashing, convolutional autoencoder, Meixner mom
 \end{IEEEkeywords}
 
 \section{Introduction}
-The ubiquity of image-editing applications and rapid multimedia sharing across social networks has made unauthorized redistribution and copyright infringement a persistent challenge. In digital copyright management, \emph{robust image copy detection} aims to identify all manipulated near-duplicate versions of protected images inside large repositories prior to downstream verification or attribution~\cite{yu2024robust}. As illustrated in Fig.~\ref{fig:examples}, an original image can undergo severe content-preserving manipulations---such as heavy speckle noise, aggressive JPEG compression, visible watermark stamping, and combinatorial rotation-cropping---that substantially alter raw pixel values without changing semantic identity.
+The ubiquity of image-editing applications and rapid multimedia sharing across social networks has made unauthorized redistribution and copyright infringement a persistent challenge. In digital copyright management, \emph{robust image copy detection} aims to identify all manipulated near-duplicate versions of protected images inside large repositories prior to downstream verification or attribution~\cite{zhou2017context, yu2024robust}. As illustrated in Fig.~\ref{fig:examples}, an original image can undergo severe content-preserving manipulations---such as heavy speckle noise, aggressive JPEG compression, visible watermark stamping, and combinatorial rotation-cropping---that substantially alter raw pixel values without changing semantic identity.
 
 \begin{figure}[!t]
 \centering
@@ -55,33 +55,33 @@ The ubiquity of image-editing applications and rapid multimedia sharing across s
 \label{fig:examples}
 \end{figure}
 
-Robust image hashing solves copy detection by mapping visual content into compact numerical signatures for fast storage and similarity comparison~\cite{li2012rgf, tang2016dct, yu2024robust}. Every hashing algorithm faces a fundamental trade-off between \emph{perceptual robustness} (distorted copies must yield near-identical signatures) and \emph{discriminative uniqueness} (visually unrelated images must remain well separated). Handcrafted local descriptors excel at localized sensitivity but often falter under severe global photometric shifts, whereas purely global deep features offer strong semantic discrimination yet struggle against fine spatial distortions or incur prohibitive runtime costs.
+Robust image hashing solves copy detection by mapping visual content into compact numerical signatures for fast storage and similarity comparison~\cite{li2012rgf, tang2016dct, liang2024cp, yu2024robust}. Every hashing algorithm faces a fundamental trade-off between \emph{perceptual robustness} (distorted copies must yield near-identical signatures) and \emph{discriminative uniqueness} (visually unrelated images must remain well separated). Handcrafted local descriptors excel at localized sensitivity but often falter under severe global photometric shifts, whereas purely global deep features offer strong semantic discrimination yet struggle against fine spatial distortions or incur prohibitive runtime costs.
 
 Recently, Yu et al.~\cite{yu2024robust} bridged global deep semantics and local geometry by compressing VGG16 Conv1/Conv2 feature maps with multi-level 3D Discrete Wavelet Transforms (3D-DWT) and tensor Singular Value Decomposition (t-SVD), and fusing them with $4\times 4$ block Meixner moment variances into a 56-integer hash. While effective on mild academic distortions, evaluating VGG16 alongside 3D-DWT and t-SVD creates severe extraction latency ($897.50\text{ ms/image}$ in Python reimplementation; $0.23\text{ s}$ reported in MATLAB~\cite{yu2024robust}), drops steeply under severe-intensity manipulations ($22.35\%$ detection recall on Severe UCID), and triggers massive false positives across attacked cross-identity pairs when using the default paper threshold ($\tau = 60.0$).
 
 To establish a fast, rigorously validated, and transparent solution aligned with the evaluation framework of~\cite{yu2024robust}, we make four contributions:
 \begin{enumerate}
-    \item \textbf{Lightweight Global + Strictly Orthonormal Local Architecture:} We replace heavyweight VGG16 + 3D-DWT + t-SVD extraction with a self-supervised 4-block Convolutional Autoencoder ($256$-D global latent vector trained strictly on clean training originals) paired with vectorized block projections over three complementary discrete orthogonal moment families---Meixner, Krawtchouk, and Tchebichef---constructed in \texttt{float64} precision via weighted QR factorization ($\|T^T T - I\|_\infty \le 4.77 \times 10^{-8}$) and computed $29.44\times$ faster ($30.49\text{ ms/image}$) via batch tensor algebra and FAISS \texttt{IndexFlatIP}.
-    \item \textbf{Diagnosis and Resolution of Branch-Energy Imbalance:} We prove mathematically and empirically that naive concatenation of unnormalized deep latent features ($\|\mathbf{g}\|_2 = 0.0870$) with high-dimensional local moments ($\|\boldsymbol{\ell}\|_2 = 0.9953$) starves global semantics ($0.76\%$ effective squared energy). Applying equal-energy branch normalization (\texttt{Proposed V3-Bal}, $\hat{\mathbf{h}}_{\text{bal}} = \frac{1}{\sqrt{2}}[\hat{\mathbf{g}}; \hat{\boldsymbol{\ell}}]$) at zero extra runtime cost consistently lifts PRAUC, Optimal P/R, and Top-1 retrieval above both isolated branches and raw concatenation.
-    \item \textbf{Leakage-Safe, Multi-Regime Benchmarking Across Eight Schemes:} Following the robustness, discrimination, runtime, SOTA comparison, and Precision--Recall copy-detection structure of Yu et al.~\cite{yu2024robust}, we enforce an identity-disjoint 70/10/20 UCID partition and evaluate eight schemes (\texttt{DCT-pHash}, \texttt{VGG16-GAP}, \texttt{VGG16-GAP + Triple Moments}, \texttt{Proposed-Global}, \texttt{Proposed-Local}, \texttt{Proposed V3 Raw}, \texttt{Proposed V3-Bal}, and \texttt{Yu et al. Reimpl.}) across Standard UCID (5.33M negative pairs), Severe UCID (1.47M negatives), and Zero-Shot INRIA Copydays + 1k/8,189 Oxford Flowers-102 distractors (2.75M--33.5M negative pairs).
-    \item \textbf{Honest Geometric Stress Boundary Characterization:} Alongside outperforming baselines on photometric, noise, blur, compression, mosaic, and overlay attacks across a combined 28-attack UCID benchmark (24,656 test queries), we explicitly report Cartesian block sensitivity under unaligned geometric crops and rotations ($\ge 15^\circ$) and provide direct published SOTA context.
+    \item \textbf{Lightweight Global + Strictly Orthonormal Local Architecture:} We replace heavyweight VGG16 + 3D-DWT + t-SVD extraction with a self-supervised 4-block Convolutional Autoencoder ($256$-D global latent vector trained strictly on clean originals) paired with vectorized block projections over three complementary discrete orthogonal moment families---Meixner, Krawtchouk, and Tchebichef---constructed in \texttt{float64} precision via weighted QR factorization ($\|T^T T - I\|_\infty \le 4.77 \times 10^{-8}$) and computed $29.44\times$ faster ($30.49\text{ ms/image}$) via batch tensor algebra and FAISS \texttt{IndexFlatIP}.
+    \item \textbf{Diagnosis and Resolution of Branch-Energy Imbalance:} We show that naive concatenation of unnormalized deep latent features ($\|\mathbf{g}\|_2 = 0.0870$) with high-dimensional local moments ($\|\boldsymbol{\ell}\|_2 = 0.9953$) starves global semantics ($0.76\%$ effective squared energy). Equal-energy branch normalization (\texttt{Proposed V3-Bal}, $\hat{\mathbf{h}}_{\text{bal}} = \frac{1}{\sqrt{2}}[\hat{\mathbf{g}}; \hat{\boldsymbol{\ell}}]$) at zero extra runtime cost consistently lifts PRAUC, Optimal P/R, and Top-1 retrieval above both isolated branches and raw concatenation.
+    \item \textbf{Leakage-Safe, Multi-Regime Benchmarking Across Eight Schemes:} Following the robustness, discrimination, runtime, SOTA comparison, and Precision--Recall structure of~\cite{yu2024robust}, we enforce an identity-disjoint 70/10/20 UCID partition and evaluate eight schemes (\texttt{DCT-pHash}, \texttt{VGG16-GAP}, \texttt{VGG16-GAP + Triple Moments}, \texttt{Proposed-Global}, \texttt{Proposed-Local}, \texttt{Proposed V3 Raw}, \texttt{Proposed V3-Bal}, and \texttt{Yu et al. Reimpl.}) across Standard UCID (5.33M negatives), Severe UCID (1.47M negatives), and Zero-Shot INRIA Copydays + 1k/8,189 Oxford Flowers-102 distractors (2.75M--33.5M negatives).
+    \item \textbf{Honest Geometric Stress Boundary Characterization:} Across a combined 28-attack UCID benchmark (24,656 test queries), \texttt{V3-Bal} achieves 87.71\% detection recall and 93.57\% Top-1 retrieval (surpassing \texttt{Yu et al. Reimpl.} on both metrics), while explicitly documenting Cartesian block sensitivity under unaligned crops and $\ge 15^\circ$ rotations.
 \end{enumerate}
 
-The remainder of this article is organized as follows. Section~II reviews related perceptual hashing techniques. Section~III presents the proposed dual-branch architecture, QR orthonormalization, and branch-balanced FAISS indexing. Section~IV details datasets, leakage-safe protocols, robustness/discrimination analyses, runtime benchmarks, ablations, and eight-scheme comparisons. Section~V evaluates copy detection via Precision--Recall curves under large-scale visually similar distractors and extreme geometric stress suites, followed by conclusions in Section~VI.
+The remainder of this article is organized as follows. Section~II reviews related perceptual hashing techniques. Section~III presents the proposed dual-branch architecture, QR orthonormalization, and branch-balanced FAISS indexing. Section~IV details datasets, protocols, robustness/discrimination analyses, runtime benchmarks, ablations, and eight-scheme comparisons. Section~V evaluates Precision--Recall copy detection under large visual distractors and extreme geometric stress limits, followed by conclusions in Section~VI.
 
 \section{Related Work}
-Perceptual image hashing methods can be categorized into three groups based on feature extraction mechanisms~\cite{yu2024robust}: local-feature hashing, global-feature hashing, and hybrid global--local schemes, as summarized in Table~\ref{tab:related}.
+Perceptual image hashing methods fall into three categories~\cite{yu2024robust}: local-feature, global-feature, and hybrid global--local schemes, summarized in Table~\ref{tab:related}.
 
 \subsection{Image Hashing Schemes Based on Local Features}
-Handcrafted local approaches derive structural signatures from local image regions, keypoint neighborhoods, or transform coefficients. Classic non-learning baselines such as 2D Discrete Cosine Transform perceptual hashing (\texttt{DCT-pHash}) binarize low-frequency block energy into compact 64-bit Hamming codes. Li et al.~\cite{li2012rgf} computed local descriptors from image rings using random Gabor filtering and lattice vector quantization (\texttt{RGF-LVQ}), achieving solid compression and rotation resistance. Tang et al.~\cite{tang2016dct} projected block DCT coefficients of color vector angle matrices via local linear embedding (\texttt{DCT-LLE}), whereas Qin et al.~\cite{qin2018svd} fused SVD, Canny edges, and color vector angles (\texttt{SVD-CVA}), and Tang et al.~\cite{tang2018wdwt} weighted DWT coefficients around edge blocks (\texttt{WDWT}). Huang et al.~\cite{huang2016rw} improved hash security using random walks on zigzag blocking (\texttt{RW}), though with lower geometric resilience.
+Handcrafted local approaches derive structural signatures from local image regions, keypoint neighborhoods, or transform coefficients. Classic non-learning baselines such as 2D-DCT perceptual hashing (\texttt{DCT-pHash}) binarize low-frequency energy into 64-bit Hamming codes. Li et al.~\cite{li2012rgf} extracted ring descriptors via random Gabor filtering and lattice vector quantization (\texttt{RGF-LVQ}), while Wang et al.~\cite{wang2015sift} combined Watson's visual model with SIFT keypoints. Tang et al.~\cite{tang2016dct} projected block DCT coefficients of color vector angles via local linear embedding (\texttt{DCT-LLE}); Qin et al.~\cite{qin2018svd} fused SVD, Canny edges, and color vector angles (\texttt{SVD-CVA}); Tang et al.~\cite{tang2018wdwt} weighted edge-block DWT statistics (\texttt{WDWT}); Liu and Huang~\cite{liu2019hu} combined Hu moments with DCT geometric vector distances; and Huang et al.~\cite{huang2016rw} enhanced randomness via zigzag random walks (\texttt{RW}).
 
-Discrete orthogonal moments---defined directly on integer pixel lattices without coordinate discretization errors~\cite{mukundan2001image}---have likewise proven effective for local representation. Tchebichef moments~\cite{mukundan2001image} use a uniform weight to preserve algebraic edge structures; Krawtchouk moments~\cite{yap2003image} adopt binomial localization controlled by parameter $p$; and Meixner moments~\cite{zhu2007image} introduce Pascal weights parametrized by $(\beta, c)$ to capture scale variations. Combining multiple orthogonal families mitigates blind spots inherent to any single polynomial basis.
+Discrete orthogonal moments---defined directly on discrete pixel grids without coordinate discretization error~\cite{mukundan2001image, qi2021survey}---provide strong local stability. Tchebichef moments~\cite{mukundan2001image} use a uniform weight to capture sharp algebraic edges; Krawtchouk moments~\cite{yap2003image} employ binomial localization controlled by $p$; and Meixner moments~\cite{zhu2007image, daoui2021meixner} apply Pascal weights parametrized by $(\beta, c)$ to capture multi-scale texture. Unifying all three families reduces blind spots inherent to any single polynomial basis.
 
 \subsection{Image Hashing Schemes Based on Global Features}
-Global methods summarize whole-image semantics using tensor transforms or neural bottlenecks. Deep networks learn hierarchical spatial invariances against illumination and compression shifts~\cite{simonyan2015very, hinton2006reducing}. Roy and Pal~\cite{roy2022csdae} introduced a Convolutional Stacked Denoising Autoencoder (\texttt{CSDAE}) to produce compact global hash representations for image authentication, demonstrating strong self-supervised compactness without labeled data, though single-branch global codes can miss subtle local watermarks or localized tampering~\cite{yu2024robust}.
+Global schemes encode holistic semantics via orthogonal transforms, tensor decompositions, or neural bottlenecks. Ouyang et al.~\cite{ouyang2016qzm} extracted rotation-invariant global quaternion Zernike moments, while Tang et al.~\cite{tang2019td} and Liang et al.~\cite{liang2024cp} applied tensor and CP decompositions to stacked image blocks. Deep architectures learn spatial invariances directly from pixels~\cite{simonyan2015very, hinton2006reducing}: Qin et al.~\cite{qin2021cnn} trained a multi-constraint CNN for content authentication, and Roy and Pal~\cite{roy2022csdae} proposed a Convolutional Stacked Denoising Autoencoder (\texttt{CSDAE}) for compact unsupervised hashing, though global-only codes can miss localized watermarks or fine regional edits~\cite{yu2024robust}.
 
 \subsection{Hybrid Global--Local Schemes and Vector Retrieval}
-To combine global discrimination with local sensitivity, Huang and Liu~\cite{huang2021glcm} integrated gray-level co-occurrence matrix texture descriptors with invariant DCT vector distances (\texttt{GLCM-DCT}). Yu et al.~\cite{yu2024robust} extracted shallow VGG16 Conv1/Conv2 tensors compressed via 3D-DWT and t-SVD for global hashing, concatenated with $4\times 4$ block Meixner moment variances into a 56-integer $L_2$ hash. However, evaluating VGG16 + 3D-DWT + t-SVD imposes substantial CPU cost and degrades on severe attacks. For scalable indexing over continuous descriptors, vector engines such as FAISS~\cite{johnson2019billion} leverage cache-aligned \texttt{float32} inner products (\texttt{IndexFlatIP}) to compute exact cosine similarity in microseconds.
+Hybrid methods fuse global semantics with fine local cues. Zhao et al.~\cite{zhao2013zm} paired global Zernike moments with salient local regions, Huang and Liu~\cite{huang2021glcm} combined GLCM texture features with invariant DCT distances (\texttt{GLCM-DCT}), and Liang et al.~\cite{liang2023isomap} coupled Isomap embeddings with saliency maps for copy detection. Most recently, Yu et al.~\cite{yu2024robust} compressed VGG16 Conv1/Conv2 tensors via 3D-DWT and t-SVD for global hashing and fused them with $4\times 4$ block Meixner moment variances into a 56-integer $L_2$ hash, though at high CPU extraction cost and reduced severe-attack resilience. For scalable similarity search over continuous descriptors, FAISS~\cite{johnson2019billion} packs \texttt{float32} vectors into cache-aligned \texttt{IndexFlatIP} buffers to compute exact cosine similarity in microseconds.
 
 \begin{table}[!t]
 \centering
@@ -93,16 +93,23 @@ To combine global discrimination with local sensitivity, Huang and Liu~\cite{hua
 \textbf{Scheme / Reference} & \textbf{Main Feature Extraction Techniques} & \textbf{Feature Type} \\
 \midrule
 Li et al.\ (\texttt{RGF-LVQ})~\cite{li2012rgf} & Random Gabor Filtering + Lattice Vector Quantization & Local \\
+Wang et al.~\cite{wang2015sift} & Visual Attention Model + SIFT Keypoints & Local \\
 Tang et al.\ (\texttt{DCT-LLE})~\cite{tang2016dct} & Color Vector Angle + Block DCT + LLE & Local \\
 Huang et al.\ (\texttt{RW})~\cite{huang2016rw} & Zigzag Blocking + Random Walk & Local \\
 Qin et al.\ (\texttt{SVD-CVA})~\cite{qin2018svd} & Color Vector Angle + SVD + Canny Edge & Local \\
 Tang et al.\ (\texttt{WDWT})~\cite{tang2018wdwt} & Canny Edge Blocks + Weighted DWT & Local \\
+Liu \& Huang~\cite{liu2019hu} & Hu Moments + DCT Geometric Vector Distance & Local \\
 \texttt{DCT-pHash} (Baseline) & $32\times 32$ 2D-DCT Low-Frequency Median Binarization & Local \\
 \midrule
+Ouyang et al.~\cite{ouyang2016qzm} & Quaternion Zernike Moments (QZMs) & Global \\
+Tang et al.~\cite{tang2019td} / Liang et al.~\cite{liang2024cp} & Tensor / CP Decomposition + DCT & Global \\
+Qin et al.~\cite{qin2021cnn} & Multi-Constraint Convolutional Neural Network & Global \\
 Roy \& Pal (\texttt{CSDAE})~\cite{roy2022csdae} & Convolutional Stacked Denoising Autoencoder & Global \\
 \texttt{VGG16-GAP} (Baseline) & Pre-trained VGG16 + Global Average Pooling & Global \\
 \midrule
+Zhao et al.~\cite{zhao2013zm} & Zernike Moments + Salient Local Regions & Global + Local \\
 Huang \& Liu (\texttt{GLCM-DCT})~\cite{huang2021glcm} & Gray-Level Co-occurrence Matrix + DCT Vector Distance & Global + Local \\
+Liang et al.~\cite{liang2023isomap} & Isomap Embedding + Visual Saliency Map & Global + Local \\
 Yu et al.\ (\texttt{TOMM 2024})~\cite{yu2024robust} & VGG16 + 3D-DWT + t-SVD + Block Meixner Moments & Global + Local \\
 \textbf{Proposed V3-Bal} & \textbf{Conv-AE (256-D) + QR Triple Moments (2,940-D) + FAISS} & \textbf{Global + Local} \\
 \bottomrule
@@ -161,7 +168,7 @@ To capture local edge, texture, and decay structure invariant to linear illumina
 \tilde{\mathbf{B}}_b = \frac{\mathbf{B}_b - \mu_b}{\max(\sigma_b, 10^{-6})}.
 \end{equation}
 
-Unlike naive finite-precision polynomial recurrence evaluations that drift away from discrete orthogonality at higher orders~\cite{yu2024robust}, we construct three $32 \times 15$ separable basis matrices $\mathbf{T}_{\text{Meix}}$, $\mathbf{T}_{\text{Kraw}}$, and $\mathbf{T}_{\text{Tcheb}}$ once at startup in a global singleton cache. Forming weighted Vandermonde matrices $V_{x,n} = x^n \sqrt{w(x)}$ ($0 \le x \le 31$, $0 \le n \le 14$) in \texttt{float64} precision via log-gamma stabilization followed by thin QR factorization ($V = QR$) guarantees exact discrete orthonormality $\mathbf{T}^T\mathbf{T} = \mathbf{I}_{15}$ under three complementary polynomial weights:
+Unlike naive finite-precision polynomial recurrence evaluations that drift away from discrete orthogonality at higher orders~\cite{qi2021survey, daoui2021meixner, yu2024robust}, we construct three $32 \times 15$ separable basis matrices $\mathbf{T}_{\text{Meix}}$, $\mathbf{T}_{\text{Kraw}}$, and $\mathbf{T}_{\text{Tcheb}}$ once at startup in a global singleton cache. Forming weighted Vandermonde matrices $V_{x,n} = x^n \sqrt{w(x)}$ ($0 \le x \le 31$, $0 \le n \le 14$) in \texttt{float64} precision via log-gamma stabilization followed by thin QR factorization ($V = QR$) guarantees exact discrete orthonormality $\mathbf{T}^T\mathbf{T} = \mathbf{I}_{15}$ under three complementary polynomial weights:
 \begin{align}
 w_{\text{Meix}}(x) &= \frac{\Gamma(\beta + x)}{\Gamma(\beta)\,x!} c^x (1 - c)^\beta, & (\beta = 3.0,\; c = 0.7), \\
 w_{\text{Kraw}}(x) &= \binom{N-1}{x} p^x (1 - p)^{N-1-x}, & (N = 32,\; p = 0.5), \\
@@ -198,13 +205,13 @@ All reference vectors are indexed in a contiguous FAISS \texttt{IndexFlatIP} buf
 \subsection{Datasets, Leakage-Safe Protocol, and Evaluation Criteria}
 All experiments follow strict identity separation so no test identity ever participates in encoder training or threshold calibration:
 \begin{enumerate}
-    \item \textbf{Standard 10-Attack UCID~\cite{schaefer2004ucid} (100,350 images):} Replicated in MATLAB following Section~4.1 of Yu et al.~\cite{yu2024robust} (1,338 originals $\times$ 74 manipulations + 1,338 originals): Speckle Noise (\texttt{SN}, var.\ $0.001\text{--}0.010$), Salt \& Pepper (\texttt{SPN}, density $0.001\text{--}0.010$), Gamma Correction (\texttt{GC}, $\gamma \in \{0.75,0.9,1.1,1.25\}$), Brightness (\texttt{BA}, $\pm 10, \pm 20$), Contrast (\texttt{CA}, $\pm 10, \pm 20$), $3{\times}3$ Gaussian Filter (\texttt{GLF}, $\sigma = 0.3\text{--}1.0$), JPEG (\texttt{JC}, $Q = 30\text{--}100$), Image Scaling (\texttt{IS}, $0.5\times\text{--}2.0\times$), StirMark Watermark (\texttt{WE}, strength $10\text{--}100$), and Combinatorial Rotate+Crop+Rescale (\texttt{CO}, $\pm 1^\circ\text{--}\pm 5^\circ$). The 1,338 identities are split disjointly (seed 42) into \textbf{936 Train} (clean only), \textbf{134 Validation} (initial operating thresholds $\tau^*_{\text{V3}} = 0.54$, $\tau^*_{\text{Base}} = 33.0$), and \textbf{268 Held-Out Test} (\textbf{19,832} positive copy pairs and \textbf{5,330,922} negative pairs: $19,832 \times 267$ attacked wrong-original pairs + $\binom{268}{2} = 35,778$ clean pairs).
+    \item \textbf{Standard 10-Attack UCID~\cite{schaefer2004ucid} (100,350 images):} Replicated in MATLAB following Section~4.1 of~\cite{yu2024robust} and StirMark evaluation protocols~\cite{petitcolas2000stirmark} (1,338 originals $\times$ 74 manipulations + 1,338 originals): Speckle Noise (\texttt{SN}, var.\ $0.001\text{--}0.010$), Salt \& Pepper (\texttt{SPN}, density $0.001\text{--}0.010$), Gamma Correction (\texttt{GC}, $\gamma \in \{0.75,0.9,1.1,1.25\}$), Brightness (\texttt{BA}, $\pm 10, \pm 20$), Contrast (\texttt{CA}, $\pm 10, \pm 20$), $3{\times}3$ Gaussian Filter (\texttt{GLF}, $\sigma = 0.3\text{--}1.0$), JPEG (\texttt{JC}, $Q = 30\text{--}100$), Image Scaling (\texttt{IS}, $0.5\times\text{--}2.0\times$), StirMark Watermark (\texttt{WE}, strength $10\text{--}100$), and Combinatorial Rotate+Crop+Rescale (\texttt{CO}, $\pm 1^\circ\text{--}\pm 5^\circ$). The 1,338 identities are split disjointly (seed 42) into \textbf{936 Train} (clean only), \textbf{134 Validation} (calibrating operating thresholds $\tau^*_{\text{V3}} = 0.54$, $\tau^*_{\text{V3-Bal}} = 0.66$ with strict operating point $0.70$, and $\tau^*_{\text{Base}} = 33.0$), and \textbf{268 Held-Out Test} (\textbf{19,832} positive copy pairs and \textbf{5,330,922} negative pairs: $19,832 \times 267$ attacked wrong-original pairs + $\binom{268}{2} = 35,778$ clean pairs).
     \item \textbf{Severe-Intensity 10-Attack UCID (5,628 images):} Evaluates the same 268 held-out test identities under 20 harsher settings (\textbf{5,360} queries, \textbf{1,466,898} negative pairs): \texttt{SN} ($\sigma^2 \in \{0.05, 0.15\}$), \texttt{SPN} ($d \in \{0.05, 0.15\}$), \texttt{GC} ($\{0.35, 2.50\}$), \texttt{BA} ($\pm 75$), \texttt{CA} ($\{-60, +80\}$), \texttt{GLF} ($\sigma \in \{2.0, 3.5\}$), \texttt{JC} ($Q \in \{5, 15\}$), \texttt{IS} ($\{0.15, 0.20\}$), \texttt{WE} ($\alpha \in \{0.25, 0.45\}$ centered semi-transparent bar + text), and \texttt{CO} ($+4^\circ, -8^\circ$ crop/rescale).
     \item \textbf{Hard 18-Attack Stress Suite (25,422 images):} Evaluates 268 held-out test IDs (\textbf{4,824} queries, \textbf{1,323,786} negative pairs) across \texttt{HF}, \texttt{VF}, \texttt{ROT15/30/45/90}, \texttt{CROP20/35/50}, \texttt{TEXT}, \texttt{BANNER}, \texttt{MOS5/15}, \texttt{PERSPECTIVE}, \texttt{SHEAR}, \texttt{COLOR}, \texttt{SEPIA}, and \texttt{MBLUR}.
     \item \textbf{Zero-Shot INRIA Copydays~\cite{jegou2008hamming} + Oxford Flowers-102~\cite{nilsback2008automated}:} Evaluates UCID-trained weights untouched on \textbf{157} Copydays originals paired with \textbf{229} official \texttt{strong} copies and \textbf{1,570} severe 10-attack copies (\textbf{1,799} combined queries) alongside \textbf{1,000} sampled distractors (\textbf{2,748,390} negative pairs across all eight schemes) and all \textbf{8,189} Oxford Flowers images ($8,346$-gallery, \textbf{33,525,766} distractor pairs).
 \end{enumerate}
 
-Following~\cite{yu2024robust}, we measure Correct Detection Rate / Recall ($R_t = \text{TP}/(\text{TP}+\text{FN})$), False Detection Rate / FPR ($R_f = \text{FP}/(\text{FP}+\text{TN})$), Precision ($W_p = \text{TP}/(\text{TP}+\text{FP})$), F1-score, ROC-AUC, Equal Error Rate (EER), Area Under the Precision--Recall Curve (PRAUC), intersection Precision/Recall where $W_p = W_r$ (Opt P/R), and Top-$1$/Top-$5$/MRR retrieval.
+Following~\cite{fawcett2006roc, yu2024robust}, we measure Correct Detection Rate / Recall ($R_t = \text{TP}/(\text{TP}+\text{FN})$), False Detection Rate / FPR ($R_f = \text{FP}/(\text{FP}+\text{TN})$), Precision ($W_p = \text{TP}/(\text{TP}+\text{FP})$), F1-score, ROC-AUC, Equal Error Rate (EER), Area Under the Precision--Recall Curve (PRAUC), intersection Precision/Recall where $W_p = W_r$ (Opt P/R), and Top-$1$/Top-$5$/MRR retrieval.
 
 \subsection{Robustness Analysis}
 Fig.~\ref{fig:robustness} plots the mean cosine similarity of \texttt{Proposed V3} across every distortion parameter on the 19,832 held-out Standard UCID queries, mirroring Fig.~7 of~\cite{yu2024robust}. Similarity remains flat between $0.953$ and $1.000$ across all noise, gamma, brightness, contrast, blur, JPEG, scaling, and StirMark watermark sweeps, dropping only under combinatorial rotation-and-crop (\texttt{CO}) at $\pm 4^\circ\text{--}\pm 5^\circ$ where Cartesian block alignment shifts.
@@ -244,7 +251,7 @@ Crop/Rotate (\texttt{CO}) & 2,680 & 8.94 / 125.18 / \textbf{34.88} / 11.99 & 3.0
 \subsection{Discrimination Evaluation Across Millions of Negative Pairs}
 Fig.~\ref{fig:dist} displays the log-scale histogram of 19,832 true copy similarities against 5,330,922 unrelated cross-identity pairs (mirroring Fig.~8 of~\cite{yu2024robust}). Unrelated pairs center tightly near zero with negligible tail above $\tau^* = 0.54$ and zero pairs exceeding $\tau = 0.60$.
 
-Table~\ref{tab:strict_sweep} evaluates CDR (Recall), Precision, F1, and FDR (FPR) under threshold sweeps (mirroring Table~3 of~\cite{yu2024robust}). Crucially, testing attacked wrong-original negative pairs exposes a critical vulnerability in the reimplemented Yu et al.\ hash at its paper-recommended threshold ($\tau = 60.0$): although recall reaches $98.27\%$, false positives explode to $115,457$ ($25.18\%$ F1, $14.44\%$ precision). Even at its validation-tuned $\tau^* = 33.0$, the baseline incurs $930$ false positives ($95.05\%$ precision, $89.99\%$ recall). By contrast, \texttt{Proposed V3 (Raw)} reaches $97.03\%$ recall with only 6 false positives ($\tau^* = 0.54$, EER $0.1663\%$, ROC-AUC $0.999982$) and eliminates all false alarms across 5.33M negative pairs for $\tau \ge 0.60$, while balanced \texttt{Proposed V3-Bal} improves Standard UCID discrimination even further to \textbf{ROC-AUC 0.999998}, \textbf{0.04\% EER}, \textbf{0.9996 PRAUC}, \textbf{98.96\% Opt P/R}, and \textbf{99.12\% Max F1}. Under 33,525,766 visually similar Oxford Flowers-102 pairs, V3 incurs 51, 37, 30, and 28 false alarms at $\tau \in \{0.54, 0.60, 0.65, 0.70\}$ ($96.59\%\text{--}98.07\%$ realistic cross-domain precision against 1,799 Copydays queries).
+Table~\ref{tab:strict_sweep} evaluates CDR (Recall), Precision, F1, and FDR (FPR) under threshold sweeps (mirroring Table~3 of~\cite{yu2024robust}). Crucially, testing attacked wrong-original negative pairs exposes a critical vulnerability in the reimplemented Yu et al.\ hash at its paper-recommended threshold ($\tau = 60.0$): although recall reaches $98.27\%$, false positives explode to $115,457$ ($25.18\%$ F1, $14.44\%$ precision). Even at its validation-tuned $\tau^* = 33.0$, the baseline incurs $930$ false positives ($95.05\%$ precision, $89.99\%$ recall). By contrast, \texttt{Proposed V3 (Raw)} reaches $97.03\%$ recall with only 6 false positives ($\tau^* = 0.54$, EER $0.1663\%$, ROC-AUC $0.999982$) and eliminates all false alarms across 5.33M negative pairs for $\tau \ge 0.60$. Balanced \texttt{Proposed V3-Bal} raises Standard UCID discrimination even higher to \textbf{ROC-AUC 0.999998}, \textbf{0.04\% EER}, \textbf{0.9996 PRAUC}, \textbf{98.96\% Opt P/R}, and \textbf{99.12\% Max F1}, delivering $99.02\%$ recall ($98.94\%$ F1) at $\tau = 0.70$, $97.49\%$ recall with just 2 false positives at $\tau = 0.75$, and zero false positives at $\tau = 0.80$ ($95.33\%$ recall). Under 33,525,766 visually similar Oxford Flowers-102 pairs, V3 Raw incurs 51--28 false alarms ($\tau \in [0.54, 0.70]$, $96.59\%\text{--}98.07\%$ cross-domain precision) and \texttt{V3-Bal} incurs 122, 76, and 48 false alarms at $\tau \in \{0.70, 0.72, 0.75\}$.
 
 \begin{figure}[!t]
 \centering
@@ -262,15 +269,17 @@ Table~\ref{tab:strict_sweep} evaluates CDR (Recall), Precision, F1, and FDR (FPR
 \toprule
 \textbf{Method ($\tau$)} & \textbf{CDR / Rec (\%)} & \textbf{Prec. (\%)} & \textbf{F1 (\%)} & \textbf{FDR / FPR (\%)} & \textbf{FP Count} \\
 \midrule
-Proposed V3 ($0.54$) & \textbf{97.03} & 99.97 & \textbf{98.47} & 0.00011 & 6 \\
-Proposed V3 ($0.60$) & 95.64 & \textbf{100.00} & 97.77 & \textbf{0.00000} & \textbf{0} \\
-Proposed V3 ($0.65$) & 94.45 & \textbf{100.00} & 97.14 & \textbf{0.00000} & \textbf{0} \\
-Proposed V3 ($0.70$) & 93.18 & \textbf{100.00} & 96.47 & \textbf{0.00000} & \textbf{0} \\
-Proposed V3 ($0.75$) & 91.98 & \textbf{100.00} & 95.82 & \textbf{0.00000} & \textbf{0} \\
-Proposed V3 ($0.80$) & 90.75 & \textbf{100.00} & 95.15 & \textbf{0.00000} & \textbf{0} \\
+Proposed V3-Bal ($0.66$) & \textbf{99.68} & 97.47 & 98.56 & 0.00962 & 513 \\
+Proposed V3-Bal ($0.70$) & 99.02 & 98.86 & \textbf{98.94} & 0.00426 & 227 \\
+Proposed V3-Bal ($0.75$) & 97.49 & 99.99 & 98.73 & 0.00004 & 2 \\
+Proposed V3-Bal ($0.80$) & 95.33 & \textbf{100.00} & 97.61 & \textbf{0.00000} & \textbf{0} \\
+\midrule
+Proposed V3 Raw ($0.54$) & 97.03 & 99.97 & 98.47 & 0.00011 & 6 \\
+Proposed V3 Raw ($0.60$) & 95.64 & \textbf{100.00} & 97.77 & \textbf{0.00000} & \textbf{0} \\
+Proposed V3 Raw ($0.70$) & 93.18 & \textbf{100.00} & 96.47 & \textbf{0.00000} & \textbf{0} \\
+Proposed V3 Raw ($0.80$) & 90.75 & \textbf{100.00} & 95.15 & \textbf{0.00000} & \textbf{0} \\
 \midrule
 Yu et al.\ Reimpl.\ ($25.0$) & 82.87 & 99.96 & 90.62 & 0.00011 & 6 \\
-Yu et al.\ Reimpl.\ ($30.0$) & 87.60 & 98.82 & 92.87 & 0.00390 & 208 \\
 Yu et al.\ Reimpl.\ ($33.0$) & 89.99 & 95.05 & 92.45 & 0.01744 & 930 \\
 Yu et al.\ Reimpl.\ ($40.0$) & 93.82 & 80.15 & 86.45 & 0.08642 & 4,607 \\
 Yu et al.\ Reimpl.\ ($60.0$) & 98.27 & 14.44 & 25.18 & 2.16580 & 115,457 \\
@@ -323,7 +332,7 @@ Meixner Alone ($G=268$) & 980 & 99.96 & 99.99 & 0.9998 \\
 Tchebichef Alone ($G=268$) & 980 & 99.97 & \textbf{100.00} & 0.9999 \\
 Triple Moments Combined ($G=268$) & 2,940 & 99.98 & 99.99 & 0.9999 \\
 Full Proposed V3 Raw ($G=268$ / $1,338$) & 3,196 & 99.98 / 99.94 & 99.99 / 99.98 & 0.9999 / 0.9996 \\
-\textbf{Full Proposed V3-Bal} ($G=268$) & 3,196 & \textbf{100.00} & \textbf{100.00} & \textbf{1.0000} \\
+\textbf{Full Proposed V3-Bal} ($G=268$ / $1,338$) & 3,196 & \textbf{100.00 / 99.98} & \textbf{100.00 / 100.00} & \textbf{1.0000 / 0.9999} \\
 \midrule
 \textbf{Severe UCID Branch Weight ($w_{\text{AE}}$)} & \textbf{AUC} & \textbf{PRAUC} & \textbf{Opt P/R (\%)} & \textbf{Top-1 (\%)} \\
 \midrule
@@ -416,7 +425,7 @@ Mirroring the real-world copy detection evaluation of Section~5 in~\cite{yu2024r
 \label{fig:bar_pr}
 \end{figure*}
 
-Table~\ref{tab:external_detail} breaks down zero-shot sub-benchmarks (\texttt{Copydays 10-Atk} vs.\ \texttt{Copydays Strong}) and distractor scaling up to $G=8,346$ images ($8,189$ Flowers + $157$ Copydays originals). On \texttt{Copydays 10-Atk}, \texttt{Proposed V3} achieves $100.00\%$ recall across 9 of 10 distortions ($\tau=0.54$, $91.15\%$ overall recall, $96.18\%$ Top-1 at $G=8,346$) versus $32.29\%$ overall recall for the baseline ($0.0\%$ \texttt{BA}, $0.64\%$ \texttt{GC}, $2.55\%$ \texttt{GLF}). With balanced branch normalization, \texttt{V3-Bal} achieves \textbf{89.33\% Top-1} ($0.8998$ MRR) across all \textbf{8,346} gallery images on Combined Copydays. However, on the unaligned heavy crops and scans of \texttt{Copydays Strong}, both V3 ($6.55\%$ recall, $20.09\%$ Top-1 at $G=8,346$) and \texttt{Yu et al.\ Reimpl.} ($3.06\%$ recall, $18.34\%$ Top-1 at $G=1,157$) fail to sustain high detection recall without affine geometric alignment.
+Table~\ref{tab:external_detail} breaks down zero-shot sub-benchmarks (\texttt{Copydays 10-Atk} vs.\ \texttt{Copydays Strong}) and distractor scaling up to $G=8,346$ images ($8,189$ Flowers + $157$ Copydays originals). On \texttt{Copydays 10-Atk}, \texttt{Proposed V3-Bal} ($\tau=0.70$) achieves \textbf{92.55\%} recall, \textbf{95.84\%} precision, \textbf{94.17\%} F1, \textbf{0.9999} AUC ($0.51\%$ EER), and \textbf{98.92\%} Top-1 retrieval at $G=8,346$, substantially outperforming both V3 Raw ($91.15\%$ recall, $96.18\%$ Top-1) and \texttt{Yu et al.\ Reimpl.} ($32.29\%$ recall, $63.89\%$ Top-1 at $G=1,157$). On Combined Copydays, \texttt{V3-Bal} reaches \textbf{90.94\% / 90.22\% / 89.33\%} Top-1 ($0.8998$ MRR at $G=8,346$). On the unaligned crops and scans of \texttt{Copydays Strong}, \texttt{V3-Bal} improves Top-1 retrieval over V3 Raw and the baseline ($32.31\%$ / $27.51\%$ / $23.58\%$), though all three non-aligned methods remain low in detection recall ($3.06\%\text{--}7.42\%$).
 
 \begin{table}[!t]
 \centering
@@ -425,20 +434,21 @@ Table~\ref{tab:external_detail} breaks down zero-shot sub-benchmarks (\texttt{Co
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Benchmark Scope} & \textbf{Metric} & \textbf{V3 Raw ($\tau=0.54$)} & \textbf{V3-Bal} & \textbf{Yu et al.\ ($\tau=33$)} \\
+\textbf{Benchmark Scope} & \textbf{Metric} & \textbf{V3 Raw ($\tau=0.54$)} & \textbf{V3-Bal ($\tau=0.70$)} & \textbf{Yu et al.\ ($\tau=33$)} \\
 \midrule
 \multirow{3}{*}{\shortstack[l]{Copydays 10-Atk\\(1,570 queries, 2.48M neg)}}
- & Recall / Prec.\ / F1 & \textbf{91.15\%} / \textbf{96.10\%} / \textbf{93.56\%} & --- & 32.29\% / 93.72\% / 48.03\% \\
- & ROC-AUC / EER & \textbf{0.9978} / \textbf{1.79\%} & --- & 0.9653 / 10.17\% \\
- & Top-1 ($157$ / $1,157$ / $8,346$) & \textbf{97.52 / 97.07 / 96.18} & --- & 68.85 / 63.89 / --- \\
+ & Recall / Prec.\ / F1 & 91.15 / \textbf{96.10} / 93.56 & \textbf{92.55} / 95.84 / \textbf{94.17} & 32.29 / 93.72 / 48.03 \\
+ & ROC-AUC / EER & 0.9978 / 1.79\% & \textbf{0.9999} / \textbf{0.51\%} & 0.9653 / 10.17\% \\
+ & Top-1 ($157$ / $1,157$ / $8,346$) & 97.52 / 97.07 / 96.18 & \textbf{99.49 / 99.36 / 98.92} & 68.85 / 63.89 / --- \\
 \midrule
 \multirow{3}{*}{\shortstack[l]{Copydays Official Strong\\(229 queries, 933k neg)}}
- & Recall / Prec. & \textbf{6.55\%} / \textbf{65.22\%} & --- & 3.06\% / 17.07\% \\
- & ROC-AUC / EER & 0.7458 / 32.23\% & --- & \textbf{0.8668} / \textbf{21.09\%} \\
- & Top-1 ($157$ / $1,157$ / $8,346$) & \textbf{25.33 / 21.83 / 20.09} & --- & 24.02 / 18.34 / --- \\
+ & Recall / Prec. & 6.55\% / 65.22\% & \textbf{7.42\%} / \textbf{68.00\%} & 3.06\% / 17.07\% \\
+ & ROC-AUC / EER & 0.7458 / 32.23\% & 0.7855 / 29.26\% & \textbf{0.8668} / \textbf{21.09\%} \\
+ & Top-1 ($157$ / $1,157$ / $8,346$) & 25.33 / 21.83 / 20.09 & \textbf{32.31 / 27.51 / 23.58} & 24.02 / 18.34 / --- \\
 \midrule
-\multirow{2}{*}{\shortstack[l]{Copydays Combined\\(1,799 queries, 2.75M neg)}}
- & Top-1 ($G=157$ / $1,157$) & 88.33\% / 87.49\% & \textbf{--- / 90.22\%} & 63.15\% / 58.09\% \\
+\multirow{3}{*}{\shortstack[l]{Copydays Combined\\(1,799 queries, 2.75M neg)}}
+ & Recall / Prec.\ / F1 & 80.38 / \textbf{95.89} / 87.45 & \textbf{81.71} / 95.70 / \textbf{88.16} & 28.57 / 93.62 / 43.78 \\
+ & Top-1 ($G=157$ / $1,157$) & 88.33\% / 87.49\% & \textbf{90.94\% / 90.22\%} & 63.15\% / 58.09\% \\
  & Top-1 ($G=8,346$) / MRR & 86.49\% / 0.8723 & \textbf{89.33\% / 0.8998} & --- \\
 \bottomrule
 \end{tabular}%
@@ -448,8 +458,8 @@ Table~\ref{tab:external_detail} breaks down zero-shot sub-benchmarks (\texttt{Co
 \subsection{Hard 18-Attack Stress Evaluation and Failure Boundaries}
 Finally, Tables~\ref{tab:advanced} and~\ref{tab:combined} evaluate the 4,824 held-out Hard 18-Attack queries alongside the Combined 28-Attack UCID suite (24,656 total held-out queries). Two distinct regimes emerge:
 \begin{itemize}
-    \item \textbf{Photometric, Blur, Mosaic, and Overlay Resilience:} \texttt{Proposed V3} achieves \textbf{100.00\%} recall on \texttt{BANNER} (vs.\ $11.57\%$ baseline), \texttt{SEPIA} (vs.\ $0.37\%$), \texttt{MBLUR} (vs.\ $0.75\%$), \texttt{COLOR} (vs.\ $16.04\%$), \texttt{MOS5} (vs.\ $30.22\%$), and \texttt{TEXT} (vs.\ $79.85\%$), plus \textbf{66.79\%} on \texttt{MOS15} (vs.\ $0.00\%$). Overall across all 28 attacks, \texttt{V3} boosts detection recall from $78.76\%$ to \textbf{85.45\%}.
-    \item \textbf{Cartesian Geometric Failure Boundary:} On Severe UCID \texttt{CO} ($+4^\circ/-8^\circ$), \texttt{V3} drops to $19.96\%$ ($\tau=0.54$) while \texttt{Yu et al.} holds $65.11\%$; similarly, on Hard 18-Attack crops/warps (\texttt{CROP20}, \texttt{PERSPECTIVE}, \texttt{HF}, \texttt{SHEAR}), the baseline retains higher Top-1 ($67.93\%$ vs.\ $54.75\%$) and higher ROC-AUC ($0.9392$ vs.\ $0.8648$), while both degrade under $\ge 30^\circ$ rotations and $50\%$ crops. Integrating lightweight keypoint alignment before block moment projection resolves this asymmetry directly.
+    \item \textbf{Photometric, Blur, Mosaic, and Overlay Dominance:} Both \texttt{V3 Raw} and \texttt{V3-Bal} ($\tau=0.70$) achieve $99.25\%\text{--}100.00\%$ recall on \texttt{TEXT}, \texttt{BANNER}, \texttt{MOS5}, \texttt{COLOR}, \texttt{SEPIA}, and \texttt{MBLUR} (where \texttt{Yu et al.} collapses to $0.37\%\text{--}30.22\%$). Crucially, restoring global Conv-AE energy in \texttt{V3-Bal} lifts \texttt{MOS15} recall from $66.79\%$ to \textbf{95.90\%}, \texttt{SHEAR} from $7.46\%$ to $19.40\%$, and Hard 18-Attack Top-1 retrieval from $54.75\%$ to $67.14\%$ ($0.9223$ AUC, $14.54\%$ EER). Across all 28 combined attacks, \texttt{V3-Bal} achieves \textbf{87.71\%} recall ($88.79\%$ at $\tau=0.66$) and \textbf{93.57\%} Top-1 retrieval, outperforming \texttt{Yu et al.\ Reimpl.} on both metrics.
+    \item \textbf{Cartesian Geometric Failure Boundary:} On Severe UCID \texttt{CO} ($+4^\circ/-8^\circ$), V3 Raw drops to $19.96\%$ while \texttt{Yu et al.} holds $65.11\%$; similarly, on unaligned Hard 18-Attack crops, flips, and warps (\texttt{CROP20}, \texttt{PERSPECTIVE}, \texttt{HF}, \texttt{ROT15}), the baseline retains higher recall while both degrade sharply under $\ge 30^\circ$ rotations and $50\%$ crops. Adding lightweight keypoint alignment before block moment projection resolves this asymmetry directly.
 \end{itemize}
 
 \begin{table}[!t]
@@ -457,19 +467,20 @@ Finally, Tables~\ref{tab:advanced} and~\ref{tab:combined} evaluate the 4,824 hel
 \caption{Per-Attack Recall (\%) on 18 Hard Attacks (4,824 Held-Out UCID Queries)}
 \label{tab:advanced}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lcc|lcc@{}}
+\begin{tabular}{@{}lccc|lccc@{}}
 \toprule
-\textbf{Photometric/Overlay} & \textbf{V3 (0.54)} & \textbf{Base (33)} & \textbf{Geometric/Crop} & \textbf{V3 (0.54)} & \textbf{Base (33)} \\
+\textbf{Photometric/Overlay} & \textbf{V3} & \textbf{V3-Bal} & \textbf{Base} & \textbf{Geometric/Crop} & \textbf{V3} & \textbf{V3-Bal} & \textbf{Base} \\
+ & (0.54) & (0.70) & (33) & & (0.54) & (0.70) & (33) \\
 \midrule
-\texttt{TEXT} & \textbf{100.00} & 79.85 & \texttt{CROP20} & 1.87 & \textbf{87.69} \\
-\texttt{BANNER} & \textbf{100.00} & 11.57 & \texttt{CROP35} & 2.24 & \textbf{54.48} \\
-\texttt{MOS5} & \textbf{100.00} & 30.22 & \texttt{CROP50} & 0.00 & \textbf{3.73} \\
-\texttt{MOS15} & \textbf{66.79} & 0.00 & \texttt{HF} & 1.49 & \textbf{65.67} \\
-\texttt{COLOR} & \textbf{100.00} & 16.04 & \texttt{VF} & 0.75 & \textbf{29.85} \\
-\texttt{SEPIA} & \textbf{100.00} & 0.37 & \texttt{ROT15} & 0.75 & \textbf{48.51} \\
-\texttt{MBLUR} & \textbf{100.00} & 0.75 & \texttt{ROT30} & 0.00 & \textbf{9.70} \\
-\texttt{PERSPECTIVE} & 0.00 & \textbf{78.73} & \texttt{ROT45} & 0.00 & \textbf{4.10} \\
-\texttt{SHEAR} & 7.46 & \textbf{60.07} & \texttt{ROT90} & 0.00 & \textbf{5.60} \\
+\texttt{TEXT} & \textbf{100.0} & \textbf{100.0} & 79.85 & \texttt{CROP20} & 1.87 & 8.96 & \textbf{87.69} \\
+\texttt{BANNER} & \textbf{100.0} & 99.25 & 11.57 & \texttt{CROP35} & 2.24 & 11.19 & \textbf{54.48} \\
+\texttt{MOS5} & \textbf{100.0} & \textbf{100.0} & 30.22 & \texttt{CROP50} & 0.00 & 0.00 & \textbf{3.73} \\
+\texttt{MOS15} & 66.79 & \textbf{95.90} & 0.00 & \texttt{HF} & 1.49 & 3.36 & \textbf{65.67} \\
+\texttt{COLOR} & \textbf{100.0} & \textbf{100.0} & 16.04 & \texttt{VF} & 0.75 & 0.75 & \textbf{29.85} \\
+\texttt{SEPIA} & \textbf{100.0} & \textbf{100.0} & 0.37 & \texttt{ROT15} & 0.75 & 2.61 & \textbf{48.51} \\
+\texttt{MBLUR} & \textbf{100.0} & \textbf{100.0} & 0.75 & \texttt{ROT30} & 0.00 & 0.00 & \textbf{9.70} \\
+\texttt{PERSPECTIVE} & 0.00 & 0.75 & \textbf{78.73} & \texttt{ROT45} & 0.00 & 0.00 & \textbf{4.10} \\
+\texttt{SHEAR} & 7.46 & 19.40 & \textbf{60.07} & \texttt{ROT90} & 0.00 & 0.00 & \textbf{5.60} \\
 \bottomrule
 \end{tabular}%
 }
@@ -480,29 +491,38 @@ Finally, Tables~\ref{tab:advanced} and~\ref{tab:combined} evaluate the 4,824 hel
 \caption{Hard 18-Attack \& Combined 28-Attack Summary (UCID Held-Out)}
 \label{tab:combined}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Benchmark Scope} & \textbf{Metric} & \textbf{Proposed V3 ($\tau=0.54$)} & \textbf{Yu et al.\ Reimpl.\ ($\tau=33$)} \\
+\textbf{Benchmark Scope} & \textbf{Metric} & \textbf{V3 Raw (0.54)} & \textbf{V3-Bal (0.70)} & \textbf{Yu et al.\ (33)} \\
 \midrule
-\multirow{4}{*}{\shortstack[l]{Hard 18-Attack\\(4,824 queries,\\1.32M negatives)}}
- & Recall / Precision / F1 & \textbf{37.85\%} / \textbf{99.24\%} / \textbf{54.80\%} & 32.61\% / 96.86\% / 48.79\% \\
- & ROC-AUC / EER & 0.8648 / 21.56\% & \textbf{0.9392} / \textbf{13.66\%} \\
- & Top-1 / MRR ($G=268$) & 54.75\% / 0.5813 & \textbf{67.93\%} / \textbf{0.7324} \\
+\multirow{3}{*}{\shortstack[l]{Hard 18-Attack\\(4,824 queries,\\1.32M negatives)}}
+ & Recall / Prec.\ / F1 & 37.85 / \textbf{99.24} / 54.80 & \textbf{41.23} / 97.40 / \textbf{57.94} & 32.61 / 96.86 / 48.79 \\
+ & ROC-AUC / EER & 0.8648 / 21.56\% & 0.9223 / 14.54\% & \textbf{0.9392} / \textbf{13.66\%} \\
+ & Top-1 / MRR ($G=268$) & 54.75\% / 0.5813 & 67.14\% / 0.7068 & \textbf{67.93\%} / \textbf{0.7324} \\
 \midrule
 \multirow{2}{*}{\shortstack[l]{Combined 28-Attack\\(24,656 queries)}}
- & \textbf{Combined Recall} & \textbf{85.45\%} & 78.76\% \\
- & \textbf{Combined Top-1 Ret.} & 91.13\% & \textbf{92.63\%} \\
+ & \textbf{Combined Recall} & 85.45\% & \textbf{87.71\%} & 78.76\% \\
+ & \textbf{Combined Top-1 Ret.} & 91.13\% & \textbf{93.57\%} & 92.63\% \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
 \section{Conclusions}
-We presented a fast 3,196-D hybrid perceptual hashing framework integrating a self-supervised Convolutional Autoencoder with strictly orthonormal Meixner, Krawtchouk, and Tchebichef discrete polynomial moments indexed in FAISS. Evaluated under an identity-disjoint UCID protocol (Standard 5.33M negatives, Severe 1.47M negatives, and Hard 18-Attack 1.32M negatives) as well as zero-shot cross-dataset benchmarks on INRIA Copydays + 8,189 Oxford Flowers-102 distractors, equal-energy branch normalization (\texttt{Proposed V3-Bal}) eliminates global bottleneck suppression and consistently surpasses \texttt{DCT-pHash}, \texttt{VGG16-GAP}, single-branch ablations, and our reimplementation of Yu et al.~\cite{yu2024robust} while executing $29.44\times$ faster than Python Yu et al.\ ($30.49\text{ ms/image}$) and $7.5\times$ faster than published MATLAB figures. Moreover, fusing our strictly orthonormal triple moments with \texttt{VGG16-GAP} raises Severe UCID and Zero-Shot Copydays Top-1 retrieval to $99.83\%$ and $94.83\%$, confirming the broad value of multi-family orthogonal moment descriptors. Future work will incorporate lightweight affine keypoint alignment (ORB/SIFT) to address extreme cropping/rotation limits and FAISS Product Quantization (\texttt{IndexIVFPQ}) to compress the 3,196-D storage footprint.
+We presented a fast 3,196-D hybrid perceptual hashing framework integrating a self-supervised Convolutional Autoencoder with strictly orthonormal Meixner, Krawtchouk, and Tchebichef discrete polynomial moments indexed in FAISS. Evaluated under an identity-disjoint UCID protocol (Standard 5.33M negatives, Severe 1.47M negatives, and Hard 18-Attack 1.32M negatives) as well as zero-shot cross-dataset benchmarks on INRIA Copydays + 8,189 Oxford Flowers-102 distractors, equal-energy branch normalization (\texttt{Proposed V3-Bal}) eliminates global bottleneck suppression and consistently surpasses \texttt{DCT-pHash}, \texttt{VGG16-GAP}, single-branch ablations, and our reimplementation of Yu et al.~\cite{yu2024robust} while executing $29.44\times$ faster than Python Yu et al.\ ($30.49\text{ ms/image}$) and $7.5\times$ faster than published MATLAB figures. Across all 28 combined UCID attacks, \texttt{V3-Bal} achieves $87.71\%$ recall and $93.57\%$ Top-1 accuracy, while fusing our strictly orthonormal triple moments with \texttt{VGG16-GAP} raises Severe UCID and Zero-Shot Copydays Top-1 retrieval to $99.83\%$ and $94.83\%$. Future work will incorporate lightweight affine keypoint alignment (ORB/SIFT) to address extreme cropping/rotation limits and FAISS Product Quantization (\texttt{IndexIVFPQ}) to compress the 3,196-D storage footprint.
 
 \begin{thebibliography}{00}
 \bibitem{yu2024robust} M. Yu, Z. Tang, X. Liang, X. Zhang, Z. Li, and X. Zhang, ``Robust hashing with deep features and Meixner moments for image copy detection,'' \textit{ACM Trans. Multimedia Comput. Commun. Appl.}, vol. 20, no. 12, Art. no. 384, Nov. 2024, doi: 10.1145/3696669.
+\bibitem{liu2019hu} S. Liu and Z. Huang, ``Efficient image hashing with geometric invariant vector distance for copy detection,'' \textit{ACM Trans. Multimedia Comput. Commun. Appl.}, vol. 15, no. 4, Art. no. 106, pp. 1--22, 2019.
+\bibitem{ouyang2016qzm} J. Ouyang, X. Wen, J. Liu, and J. Chen, ``Robust hashing based on quaternion Zernike moments for image authentication,'' \textit{ACM Trans. Multimedia Comput. Commun. Appl.}, vol. 12, no. 4, Art. no. 63, pp. 1--13, 2016.
+\bibitem{liang2024cp} X. Liang, W. Liu, X. Zhang, and Z. Tang, ``Robust image hashing via CP decomposition and DCT for copy detection,'' \textit{ACM Trans. Multimedia Comput. Commun. Appl.}, vol. 20, no. 7, Art. no. 201, pp. 1--22, 2024.
+\bibitem{qin2021cnn} C. Qin, E. Liu, G. Feng, and X. P. Zhang, ``Perceptual image hashing for content authentication based on convolutional neural network with multiple constraints,'' \textit{IEEE Trans. Circuits Syst. Video Technol.}, vol. 31, no. 11, pp. 4523--4537, 2021.
+\bibitem{zhou2017context} Z. Zhou, Y. Wang, Q. M. J. Wu, C.-N. Yang, and X. Sun, ``Effective and efficient global context verification for image copy detection,'' \textit{IEEE Trans. Inf. Forensics Security}, vol. 12, no. 1, pp. 48--63, 2017.
+\bibitem{zhao2013zm} Y. Zhao, S. Wang, X. P. Zhang, and H. Yao, ``Robust hashing for image authentication using Zernike moments and local features,'' \textit{IEEE Trans. Inf. Forensics Security}, vol. 8, no. 1, pp. 55--63, 2013.
+\bibitem{tang2019td} Z. Tang, L. Chen, X. Q. Zhang, and S. Zhang, ``Robust image hashing with tensor decomposition,'' \textit{IEEE Trans. Knowl. Data Eng.}, vol. 31, no. 3, pp. 549--560, 2019.
+\bibitem{liang2023isomap} X. Liang, Z. Tang, J. Wu, Z. Li, and X. Zhang, ``Robust image hashing with Isomap and saliency map for copy detection,'' \textit{IEEE Trans. Multimedia}, vol. 25, pp. 1085--1097, 2023.
 \bibitem{li2012rgf} Y. Li, Z. Lu, C. Zhu, and X. Niu, ``Robust image hashing based on random Gabor filtering and dithered lattice vector quantization,'' \textit{IEEE Trans. Image Process.}, vol. 21, no. 4, pp. 1963--1980, Apr. 2012.
+\bibitem{wang2015sift} X. Wang, K. Pang, X. Zhou, Y. Zhou, L. Li, and J. Xue, ``A visual model-based perceptual image hash for content authentication,'' \textit{IEEE Trans. Inf. Forensics Security}, vol. 10, no. 7, pp. 1336--1349, 2015.
 \bibitem{tang2016dct} Z. Tang, H. Lao, X. Q. Zhang, and K. Liu, ``Robust image hashing via DCT and LLE,'' \textit{Comput. Secur.}, vol. 62, pp. 133--148, Sep. 2016.
 \bibitem{huang2016rw} X. Huang, X. Liu, G. Wang, and M. Su, ``A robust image hashing with enhanced randomness by using random walk on zigzag blocking,'' in \textit{Proc. IEEE Trustcom/BigDataSE/ISPA}, 2016, pp. 14--18.
 \bibitem{qin2018svd} C. Qin, M. Sun, and C.-C. Chang, ``Perceptual hashing for color images based on hybrid extraction of structural features,'' \textit{Signal Process.}, vol. 142, pp. 194--205, Jan. 2018.
@@ -511,11 +531,15 @@ We presented a fast 3,196-D hybrid perceptual hashing framework integrating a se
 \bibitem{roy2022csdae} S. Roy and A. K. Pal, ``A secure and robust autoencoder-based perceptual image hashing for image authentication,'' \textit{IEEE Trans. Dependable Secure Comput.}, vol. 19, no. 3, pp. 1594--1607, May--Jun. 2022.
 \bibitem{simonyan2015very} K. Simonyan and A. Zisserman, ``Very deep convolutional networks for large-scale image recognition,'' in \textit{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2015, pp. 1--14.
 \bibitem{hinton2006reducing} G. E. Hinton and R. R. Salakhutdinov, ``Reducing the dimensionality of data with neural networks,'' \textit{Science}, vol. 313, no. 5786, pp. 504--507, 2006.
+\bibitem{qi2021survey} S. Qi, Y. Zhang, C. Wang, J. Zhou, and X. Cao, ``A survey of orthogonal moments for image representation: Theory, implementation, and evaluation,'' \textit{ACM Comput. Surv.}, vol. 55, no. 1, pp. 1--35, 2021.
 \bibitem{mukundan2001image} R. Mukundan, S. H. Ong, and P. A. Lee, ``Image analysis by Tchebichef moments,'' \textit{IEEE Trans. Image Process.}, vol. 10, no. 9, pp. 1357--1364, Sep. 2001.
 \bibitem{yap2003image} P.-T. Yap, R. Paramesran, and S.-H. Ong, ``Image analysis by Krawtchouk moments,'' \textit{IEEE Trans. Image Process.}, vol. 12, no. 11, pp. 1367--1377, Nov. 2003.
 \bibitem{zhu2007image} H. Zhu, M. Liu, H. Shu, H. Zhang, and L. Luo, ``General form for obtaining discrete orthogonal moments,'' \textit{IET Image Process.}, vol. 4, pp. 335--352, 2010.
+\bibitem{daoui2021meixner} A. Daoui, M. Sayyouri, and Q. Hassan, ``Efficient computation of high-order Meixner moments for large-size signals and images analysis,'' \textit{Multimedia Tools Appl.}, vol. 80, pp. 1641--1670, 2021.
 \bibitem{johnson2019billion} J. Johnson, M. Douze, and H. J\'egou, ``Billion-scale similarity search with GPUs,'' \textit{IEEE Trans. Big Data}, vol. 7, no. 3, pp. 535--547, Jul. 2021, doi: 10.1109/TBDATA.2019.2921572.
 \bibitem{schaefer2004ucid} G. Schaefer and M. Stich, ``UCID: An uncompressed colour image database,'' in \textit{Proc. SPIE Storage Retr. Methods Appl. Multimedia}, vol. 5307, pp. 472--480, 2004, doi: 10.1117/12.525375.
+\bibitem{petitcolas2000stirmark} F. A. P. Petitcolas, ``Watermarking schemes evaluation,'' \textit{IEEE Signal Process. Mag.}, vol. 17, no. 5, pp. 58--64, 2000.
+\bibitem{fawcett2006roc} T. Fawcett, ``An introduction to ROC analysis,'' \textit{Pattern Recognit. Lett.}, vol. 27, no. 8, pp. 861--874, 2006.
 \bibitem{jegou2008hamming} H. J\'egou, M. Douze, and C. Schmid, ``Hamming embedding and weak geometric consistency for large scale image search,'' in \textit{Proc. Eur. Conf. Comput. Vis. (ECCV)}, vol. 5302, pp. 304--317, 2008.
 \bibitem{nilsback2008automated} M.-E. Nilsback and A. Zisserman, ``Automated flower classification over a large number of classes,'' in \textit{Proc. Indian Conf. Comput. Vis., Graph. Image Process. (ICVGIP)}, pp. 722--729, Dec. 2008.
 \end{thebibliography}

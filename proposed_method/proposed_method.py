@@ -72,13 +72,12 @@ class DiscreteOrthogonalMomentBasis:
     T_m, T_k, T_t of size (BLOCK_SIZE x ORDER) once at initialization.
 
     Modes:
-      - 'benchmark' (default): Exactly matches the basis used to compute the 100,350 benchmark
-                               hashes in proposed_method_hashes.csv (empirically validated 99.97% FAISS retrieval).
-      - 'strict_orthonormal': Mathematically strict weighted orthonormal basis satisfying T^T T = I (machine precision).
+      - 'strict_orthonormal' (default): Mathematically strict weighted orthonormal basis satisfying T^T T = I (machine precision).
+      - 'benchmark': Legacy V1 basis retained only for backward compatibility.
     """
     def __init__(self, size=BLOCK_SIZE, meix_order=MEIXNER_ORDER,
                  kraw_order=KRAWT_ORDER, tcheb_order=TCHEB_ORDER,
-                 beta=3.0, c=0.7, p=0.5, mode='benchmark'):
+                 beta=3.0, c=0.7, p=0.5, mode='strict_orthonormal'):
         self.size = size
         self.meix_order = meix_order
         self.kraw_order = kraw_order
@@ -169,10 +168,10 @@ class DiscreteOrthogonalMomentBasis:
 # Singleton moment basis instance
 _MOMENT_BASIS = None
 
-def get_moment_basis():
+def get_moment_basis(mode='strict_orthonormal'):
     global _MOMENT_BASIS
-    if _MOMENT_BASIS is None:
-        _MOMENT_BASIS = DiscreteOrthogonalMomentBasis()
+    if _MOMENT_BASIS is None or _MOMENT_BASIS.mode != mode:
+        _MOMENT_BASIS = DiscreteOrthogonalMomentBasis(mode=mode)
     return _MOMENT_BASIS
 
 
@@ -198,7 +197,7 @@ class ConvolutionalAutoencoderExtractor:
         Direct tensor execution ensures maximum speed (~4-5 ms).
         """
         batch = np.expand_dims(img_rgb, axis=0)
-        latent = self.encoder([batch], training=False)
+        latent = self.encoder(batch, training=False)
         return latent.numpy()[0].astype(np.float32)
 
 
@@ -247,12 +246,15 @@ def extract_multi_orthogonal_moments(img_gray, basis=None):
 # ------------------------------------------------------------------------------
 # STEP 4: COMBINED DESCRIPTOR EXTRACTION & L2-NORMALIZATION
 # ------------------------------------------------------------------------------
-def extract_proposed_descriptor(img_path, encoder_model, basis=None):
+def extract_proposed_descriptor(img_path, encoder_model, basis=None, balanced=True):
     """
     Extracts the full 3,196-dimensional proposed descriptor:
       - 256 Global Features (Autoencoder)
       - 2,940 Local Features (Meixner + Krawtchouk + Tchebichef)
-      - L2-normalized to unit Euclidean norm for exact FAISS Cosine Similarity.
+      - When balanced=True (default, V3-Bal): independently L2-normalizes global and
+        local branches prior to fusion so each contributes equal energy (1/sqrt(2)),
+        then L2-normalizes for exact FAISS Cosine Similarity.
+      - When balanced=False (V3 Raw): concatenates raw branches then L2-normalizes.
     """
     # 1. Read image with OpenCV
     img_bgr = cv2.imread(img_path)
@@ -270,10 +272,17 @@ def extract_proposed_descriptor(img_path, encoder_model, basis=None):
     img_gray = cv2.cvtColor(img_224, cv2.COLOR_RGB2GRAY)
     local_feat = extract_multi_orthogonal_moments(img_gray, basis)
 
-    # 5. Concatenate Global + Local -> (3,196,)
-    full_descriptor = np.concatenate([global_feat, local_feat]).astype(np.float32)
+    # 5. Optional equal-energy branch balancing (V3-Bal)
+    if balanced:
+        g_norm = np.linalg.norm(global_feat)
+        if g_norm > 1e-9:
+            global_feat = global_feat / g_norm
+        l_norm = np.linalg.norm(local_feat)
+        if l_norm > 1e-9:
+            local_feat = local_feat / l_norm
 
-    # 6. L2-Normalize for Cosine Similarity
+    # 6. Concatenate Global + Local -> (3,196,) & L2-Normalize for Cosine Similarity
+    full_descriptor = np.concatenate([global_feat, local_feat]).astype(np.float32)
     norm = np.linalg.norm(full_descriptor)
     if norm > 1e-9:
         full_descriptor /= norm
@@ -468,12 +477,13 @@ def process_full_dataset(image_dir, output_csv, batch_save=200, encoder=None, ba
 
 class RobustImageHashProposed:
     """Unified wrapper class for the Proposed Robust Hashing framework."""
-    def __init__(self, model_path=DEFAULT_MODEL_PATH):
+    def __init__(self, model_path=DEFAULT_MODEL_PATH, balanced=True):
         self.encoder = ConvolutionalAutoencoderExtractor(model_path)
-        self.basis = get_moment_basis()
+        self.basis = get_moment_basis(mode='strict_orthonormal')
+        self.balanced = balanced
 
     def compute_hash(self, image_path):
-        return extract_proposed_descriptor(image_path, self.encoder, self.basis)
+        return extract_proposed_descriptor(image_path, self.encoder, self.basis, balanced=self.balanced)
 
     @staticmethod
     def hash_similarity(h1, h2):
